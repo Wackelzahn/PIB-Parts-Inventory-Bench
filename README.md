@@ -2,7 +2,7 @@
 
 PIB is a single-file web application for managing an inventory of SMD and other electronic parts. It runs entirely in the browser: there is no server, no installation and no build step. The complete program is the file `index.html`.
 
-Current version: **2.9.0**
+Current version: **2.9.1**
 
 ## Features
 
@@ -84,3 +84,9 @@ The Help page inside the program lists all keys and is kept up to date with the 
 - Niimbot M2-H label printer, 40 x 20 mm labels, over Bluetooth in Chrome
 - OK1000P label printer and normal A4 printers for the other label formats
 - A small Bluetooth 2D barcode scanner in keyboard mode
+
+## License
+
+PIB is free for personal and other non-commercial use. Commercial use, and any modification of the program, require the written consent of the author. The program may be redistributed only unchanged and together with the license. The full text is in the file [LICENSE](LICENSE). Because of these terms it is source-available but not open source in the usual sense.
+
+Questions about consent or a commercial license can be sent through the GitHub account Wackelzahn.

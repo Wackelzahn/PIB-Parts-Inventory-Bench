@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- PIB - Parts Inventory Bench. Copyright (c) 2026 Michael Schneider. Non-commercial use only; no modification without written consent. See LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -68,7 +69,9 @@
   .btn.on { border-color: var(--sel); color: var(--sel); }
   .stat-btn { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
   .stat-btn:hover, .stat-btn:focus-visible { background: var(--row-hover); outline: none; }
+  .stat-btn:hover, .stat-btn:focus-visible { box-shadow: inset 4px 0 0 var(--bar); }
   .stat-btn.on { border-color: var(--sel); box-shadow: 0 0 0 var(--sel-w) var(--sel); }
+  .stat-btn.on:hover, .stat-btn.on:focus-visible { box-shadow: 0 0 0 var(--sel-w) var(--sel), inset 4px 0 0 var(--bar); }
   .stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
   .stat-value { font-size: 20px; font-weight: 600; }
   .stat-value.warn { color: #c8902a; }
@@ -380,7 +383,7 @@
   <div class="brand">
     <div class="brand-name">PIB</div>
     <div class="brand-sub">Parts Inventory Bench</div>
-    <div class="brand-ver">v2.9.0</div>
+    <div class="brand-ver">v2.9.1</div>
   </div>
   <nav id="nav" aria-label="main menu">
     <button class="nav-item sel" data-page="parts" tabindex="0" onclick="showPage('parts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Parts</button>

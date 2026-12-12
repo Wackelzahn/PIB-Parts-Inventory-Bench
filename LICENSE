@@ -1,0 +1,61 @@
+PIB - Parts Inventory Bench
+Non-Commercial, No-Modification License
+
+Copyright (c) 2026 Michael Schneider. All rights reserved except as stated below.
+
+1. Permission
+
+   Permission is granted to any person to download, run and use the software
+   in this repository (the "Software") for personal, educational and other
+   non-commercial purposes, free of charge.
+
+2. Non-commercial use only
+
+   The Software may not be used for commercial purposes. This includes, without
+   limitation, selling, licensing or renting the Software, offering it as or as
+   part of a paid product or service, and using it to generate revenue or
+   commercial advantage. Use inside a company or other organisation for its
+   business operations requires the written consent of the copyright holder.
+
+3. No modification without consent
+
+   The Software may not be modified, adapted, translated, extended or used as
+   the basis of a derivative work without the prior written consent of the
+   copyright holder. This applies to the program code, the embedded fonts,
+   graphics and data, and to the documentation. Contributions by pull request
+   are welcome as proposals, but they become part of the Software only if the
+   copyright holder accepts them.
+
+4. Redistribution
+
+   The Software may be redistributed only in unmodified form, free of charge,
+   and only together with this license and all copyright notices.
+
+5. Notices
+
+   Copyright and license notices must not be removed or altered.
+
+6. Third-party components
+
+   The Software loads third-party components at run time, among them the fonts
+   Nunito and Michroma (SIL Open Font License) and the library
+   niimbot-web-bluetooth. These remain under their own licenses, which this
+   license does not change. DigiKey and Niimbot are names of their respective
+   owners.
+
+7. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+   IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE. The user is responsible for keeping backups of the inventory data.
+
+8. Termination
+
+   Any use that violates this license ends the permission granted in section 1.
+
+Requests for consent or a commercial license: contact the copyright holder
+through the GitHub account Wackelzahn.
