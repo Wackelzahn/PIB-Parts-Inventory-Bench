@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,AAABAAEAEBAAAAAAIAALAgAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAdJJREFUeJydk79rU1EcxT/vNZKYFNPUYLG4mrYkaURqaqAomMlN7GatUOgbOgWxQ/8EcZFHxyqFjNaIOhQXNweTUKlJhprFJaTUvPryaJq+IHod0vcj2ArpmQ73e77nnnvgShwjkl4Q9IHqx3UJQD7LsntHci+HrkT41TYAOOcPnsr1WtXWe9zLlkCd1QDNdZ/DMzlHCzgGK/fGAbg88Om/0dVZjd3fMwA8fbvjGFgo743bXFEUFqf9AEwvqvZ5OOzo/zGIj+zY/PP7J66Jc24lgBNK1GtVspnhU5+QyYVPLtGNR+pP28xt3OXhHq2dwN1sP5AtYt2g16p9cQ/AnVspljNKd9g0eJndIBAaYeHZY+4/WGJmKsqSuoIQAt1o8Xx1ja3tSm8Cs9MR1+PxQqX0tXk3nWofNn8cAKL+rVi05lOJREHbq7ejV0cbnvODRo+Bz+uVvpTLydhkYmjjVc5o7dcNhECIP/Z8q1RKRsbG/MV8sa19LzcBZOtXmaYpJicm8rdTN/Pv3rzeHbw4GnSXZZqmuBaLFT5sbu4/nJ8b9gaCF+wOljPKvNnpZOUBjxxNz90ACAxdAkkSktQN6fP5pO1KJdk6PGLtxXrj6EBvAKG/veTQZK6qPbkAAAAASUVORK5CYII=">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIB — Parts Inventory Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('pib_theme')||'charcoal');}catch(e){document.documentElement.setAttribute('data-theme','charcoal');}</script>
+<style>
+  :root {
+    --bg:        #2e4e70;
+    --bg2:       #1f3a55;
+    --bg3:       #192f47;
+    --border:    #4a7898;
+    --border2:   #587898;
+    --text:      #d8e8f8;
+    --text2:     #8aaac8;
+    --text3:     #5a7a98;
+    --blue:      #1a5a9a;
+    --blue-h:    #124a88;
+    --blue-lt:   #2a6aaa;
+    --green:     #2a5c2a;
+    --green-h:   #1f4a1f;
+    --green-lt:  #357535;
+    --red:       #6b2f2f;
+    --red-h:     #7a1f1f;
+    --red-lt:    #8a3535;
+    --amber:     #6b4f1a;
+    --amber-h:   #7a5a1f;
+    --purple:    #4a2a7a;
+    --purple-h:  #3a1a6a;
+    --purple-lt: #6a4a9a;
+    --input-bg:  #192f47;
+    --input-foc: #1f3a55;
+    --radius:    4px;
+    --radius-lg: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Courier New', Courier, 'DejaVu Sans Mono', monospace; font-size: 13px; min-height: 100vh; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 1.5rem; }
+
+  header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 1.25rem; border-bottom: 0.5px solid var(--border); padding-bottom: 1rem; }
+  header h1 { font-size: 24px; font-weight: 600; letter-spacing: 0.02em; color: var(--text); }
+  header span { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .header-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  .btn { font-family: inherit; font-size: 12px; padding: 6px 12px; border-radius: var(--radius); cursor: pointer; height: 30px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; transition: background 0.12s; border: 0.5px solid transparent; }
+  .btn-neutral { background: var(--bg3); color: var(--text2); border-color: var(--border2); }
+  .btn-neutral:hover { background: var(--border); color: var(--text); }
+  .btn-blue   { background: var(--blue);   color: #c8d8f0; border-color: var(--blue-lt); }
+  .btn-blue:hover   { background: var(--blue-h); }
+  .btn-green  { background: var(--green);  color: #a8d0a8; border-color: var(--green-lt); }
+  .btn-green:hover  { background: var(--green-h); }
+  .btn-amber  { background: var(--amber);  color: #d0b870; border-color: var(--amber-h); }
+  .btn-amber:hover  { background: var(--amber-h); }
+  .btn-red    { background: var(--red);    color: #d09090; border-color: var(--red-lt); }
+  .btn-red:hover    { background: var(--red-h); }
+  .btn-purple { background: var(--purple); color: #c0a8e8; border-color: var(--purple-lt); }
+  .btn-purple:hover { background: var(--purple-h); }
+  .btn-sm { height: 24px; padding: 0 8px; font-size: 12px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 1.1rem; }
+  .stat { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 10px 12px; }
+  .btn.on { border-color: var(--sel); color: var(--sel); }
+  .stat-btn { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+  .stat-btn:hover, .stat-btn:focus-visible { background: var(--row-hover); outline: none; }
+  .stat-btn.on { border-color: var(--sel); box-shadow: 0 0 0 var(--sel-w) var(--sel); }
+  .stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .stat-value { font-size: 20px; font-weight: 600; }
+  .stat-value.warn { color: #c8902a; }
+  .stat-value.ok   { color: #5a9a5a; }
+
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1; min-width: 160px; }
+  .search-wrap input { width: 100%; padding-left: 28px; }
+  .search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+  .finput-toolbar { font-family: inherit; font-size: 12px; padding: 5px 10px; height: 30px;
+    border: 0.5px solid var(--border2); border-radius: var(--radius);
+    background: var(--input-bg); color: var(--text); }
+  .finput-toolbar:focus { outline: none; border-color: var(--blue-lt); background: var(--input-foc); }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; }
+  th { background: var(--head-bg); padding: 9px 10px; text-align: left; font-size: 11px; font-weight: 600;
+       color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; border: none; white-space: nowrap; }
+  td { padding: 9px 10px; border: none; background: var(--row-bg); color: var(--text);
+       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
+       font-size: 13px; }
+  th:first-child, td:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  th:last-child, td:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  tr:hover td { background: var(--row-hover); }
+
+  .badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+  .badge-R  { background: #3a2a10; color: #c8902a; border: 0.5px solid #6b4f1a; }
+  .badge-C  { background: #102038; color: #6aabdf; border: 0.5px solid #2d5a8e; }
+  .badge-L  { background: #102010; color: #6abf6a; border: 0.5px solid #2a5c2a; }
+  .badge-D  { background: #301010; color: #cf7070; border: 0.5px solid #6b2f2f; }
+  .badge-Q  { background: #201030; color: #a080df; border: 0.5px solid #4a2a7a; }
+  .badge-IC { background: #103028; color: #50c0a0; border: 0.5px solid #1a6050; }
+  .badge-X  { background: #302010; color: #d0a050; border: 0.5px solid #704010; }
+  .badge-U  { background: #282828; color: #909090; border: 0.5px solid #484848; }
+  .badge-F  { background: #2a1f10; color: #d08030; border: 0.5px solid #6b3f10; }
+  .qty-low { color: #c8902a; font-weight: 700; }
+  .qty-ok  { color: #5a9a5a; font-weight: 700; }
+
+  .panel { display: none; margin-bottom: 1rem; border: 0.5px solid var(--border2); border-radius: var(--radius-lg); background: var(--bg2); padding: 1.25rem; }
+  .panel.open { display: block; }
+  .panel h2 { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 1rem; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1/-1; }
+  .form-group label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .finput { font-family: inherit; font-size: 12px; padding: 7px 10px;
+    border: 0.5px solid var(--border2); border-radius: var(--radius);
+    background: var(--input-bg); color: var(--text); width: 100%; }
+  .finput:focus { outline: none; border-color: var(--blue-lt); background: var(--input-foc); }
+  .finput::placeholder { color: var(--text3); }
+  .input-row { display: flex; gap: 6px; align-items: stretch; }
+  .input-row .finput { flex: 1; }
+
+  .cap-fields { display: none; grid-column: 1/-1; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cap-fields.visible { display: grid; }
+  .res-fields { display: none; grid-column: 1/-1; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .res-fields.visible { display: grid; }
+  .q-fields { display: none; grid-column: 1/-1; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .q-fields.visible { display: grid; }
+  .d-fields { display: none; grid-column: 1/-1; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .d-fields.visible { display: grid; }
+  .l-fields { display: none; grid-column: 1/-1; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .l-fields.visible { display: grid; }
+  .f-fields { display: none; grid-column: 1/-1; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .f-fields.visible { display: grid; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--text); }
+  th.sortable.asc::after  { content: " ▲"; font-size: 9px; }
+  th.sortable.desc::after { content: " ▼"; font-size: 9px; }
+  .cap-divider { grid-column: 1/-1; border: none; border-top: 0.5px solid var(--border); margin: 2px 0; }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; align-items: center; }
+
+  .mfr-list { display: none; margin-top: 3px; border: 0.5px solid var(--border2);
+    border-radius: var(--radius); background: var(--bg3); max-height: 160px; overflow-y: auto; }
+  .mfr-list.open { display: block; }
+  .mfr-option { padding: 6px 10px; font-size: 12px; cursor: pointer; color: var(--text); }
+  .mfr-option:hover { background: var(--bg); }
+
+  .file-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 1rem; padding: 10px 12px;
+    background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); flex-wrap: wrap; }
+  .file-bar-label { font-size: 11px; color: var(--text3); }
+  #file-name { font-size: 11px; color: var(--text2); font-style: italic; }
+  .empty { text-align: center; padding: 3rem; color: var(--text3); }
+  .pagination { display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    font-size: 12px; color: var(--text2); }
+  .pagination .page-info { margin-left: 6px; }
+  .pg-btn { font-family: inherit; font-size: 12px; padding: 4px 10px; height: 26px;
+    border: 0.5px solid var(--border2); border-radius: var(--radius);
+    background: var(--bg3); color: var(--text2); cursor: pointer; }
+  .pg-btn:hover:not(:disabled) { background: var(--border); color: var(--text); }
+  .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .lookup-status { font-size: 11px; color: var(--text3); margin-top: 3px; display: block; min-height: 16px; }
+  .lookup-status.ok  { color: #5a9a5a; }
+  .lookup-status.err { color: #c87070; }
+  .ds-link { color: #6aabdf; text-decoration: none; font-size: 11px; }
+  .ds-link:hover { text-decoration: underline; }
+
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .settings-note { grid-column: 1/-1; font-size: 11px; color: var(--text3); line-height: 1.6;
+    border-top: 0.5px solid var(--border); padding-top: 10px; margin-top: 4px; }
+
+  @keyframes fadeout { from { opacity:1; } to { opacity:0; } }
+  .copied { animation: fadeout 1.2s ease forwards; color: #5a9a5a !important; }
+  .icon-pencil { width: 13px; height: 13px; display: inline-block; vertical-align: middle; }
+  .lbl-check { width: 16px; height: 16px; cursor: pointer; accent-color: var(--amber);
+    appearance: none; -webkit-appearance: none;
+    background: var(--blue); border: 1.5px solid var(--blue-lt); border-radius: 3px;
+    position: relative; vertical-align: middle; flex-shrink: 0; }
+  .lbl-check:checked { background: var(--accent); border-color: var(--accent); }
+  .lbl-check:checked::after { content: "✔"; position: absolute; color: var(--on-accent);
+    font-size: 11px; top: -1px; left: 1px; line-height: 16px; }
+  .lbl-check:hover { border-color: var(--text2); }
+  .lbl-count { font-size: 11px; color: var(--amber-h); font-weight: 600; }
+  .order-count { font-size: 11px; color: #ffffff; font-weight: 600; }
+  .oqty-input { width: 48px; height: 24px; box-sizing: border-box; font-family: inherit; font-size: 13px; padding: 0 4px;
+    background: var(--blue); border: 0.5px solid var(--blue-lt); border-radius: 3px;
+    color: #ffffff; text-align: center; font-weight: 600; }
+  .oqty-input { -moz-appearance: textfield; appearance: textfield; }
+  .oqty-input::-webkit-outer-spin-button, .oqty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .oqty-input:focus { outline: none; border-color: var(--blue-lt); }
+  html[data-theme="light"] .oqty-input { background: transparent; color: var(--text); border: 1px solid #8a8a84; }
+  html[data-theme="light"] .oqty-input:focus { border-color: #1a5a9a; box-shadow: 0 0 0 1px #1a5a9a; }
+  .dk-out { font-size: 12px; color: var(--text2); line-height: 1.55; margin: 10px 0 0 2px; max-width: 900px; white-space: pre-wrap; }
+  .dk-out .dk-ok { color: var(--text); } .dk-out .dk-bad { color: #c8902a; }
+  html[data-theme="light"] .dk-out .dk-bad { color: #a86a10; }
+
+  /* ── Action panel ── */
+  .action-panel { background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: var(--radius-lg); margin-bottom: 1rem; overflow: hidden; }
+  .action-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; flex-wrap: wrap; }
+  .action-row-label { font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--text3); min-width: 62px; flex-shrink: 0; }
+  .action-row .btn { font-size: 11px; height: 27px; min-width: 130px; flex: none;
+    justify-content: center; background: var(--blue); color: #c8d8f0;
+    border-color: var(--blue-lt); }
+  .action-row .btn:hover { background: var(--blue-h); }
+  .action-row .btn.btn-danger-soft { background: var(--blue); color: #c8d8f0; border-color: var(--blue-lt); }
+  .action-row-buttons { display: flex; gap: 8px; flex: 1; flex-wrap: wrap; }
+  #db-status { font-size: 10px; color: var(--text3); font-style: italic; }
+  #tbody tr { cursor: pointer; }
+  #tbody tr:focus { outline: none; }
+  #tbody tr:focus-within td { box-shadow: inset 0 var(--sel-w) 0 var(--sel), inset 0 calc(-1 * var(--sel-w)) 0 var(--sel); }
+  #tbody tr:focus-within td:first-child { box-shadow: inset 0 var(--sel-w) 0 var(--sel), inset 0 calc(-1 * var(--sel-w)) 0 var(--sel), inset var(--sel-w) 0 0 var(--sel); }
+  #tbody tr:focus-within td:last-child { box-shadow: inset 0 var(--sel-w) 0 var(--sel), inset 0 calc(-1 * var(--sel-w)) 0 var(--sel), inset calc(-1 * var(--sel-w)) 0 0 var(--sel); }
+  tr.lbl-marked td { background: linear-gradient(var(--lbl-tint), var(--lbl-tint)), var(--row-bg); }
+  tr.lbl-marked:hover td { background: linear-gradient(var(--lbl-tint-h), var(--lbl-tint-h)), var(--row-bg); }
+  tr.order-marked td { background: linear-gradient(var(--ord-tint), var(--ord-tint)), var(--row-bg); }
+  tr.order-marked:hover td { background: linear-gradient(var(--ord-tint-h), var(--ord-tint-h)), var(--row-bg); }
+  /* ===== themes ===== */
+  :root { --sel: var(--accent); --sel-w: 1px; --font-ui: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif; --accent: #1a5a9a; --accent-h: #124a88; --on-accent: #ffffff; --nav-hover: #1f3a55;
+    --row-bg: #1f3a55; --row-hover: #2a4a6a; --head-bg: #192f47;
+    --lbl-tint: rgba(58,112,152,0.30); --lbl-tint-h: rgba(58,112,152,0.45); --ord-tint: rgba(26,90,154,0.28); --ord-tint-h: rgba(26,90,154,0.42); }
+  html[data-theme="charcoal"] {
+    color-scheme: dark;
+    --bg: #353535; --bg2: #262626; --bg3: #222222;
+    --border: #404040; --border2: #505050;
+    --text: #e8e8e8; --text2: #b4b4b4; --text3: #8a8a8a;
+    --blue: #3a3a3a; --blue-h: #484848; --blue-lt: #5a5a5a;
+    --input-bg: #222222; --input-foc: #1c1c1c;
+    --accent: #EAF149; --accent-h: #d8df3a; --on-accent: #1a1a1a; --nav-hover: #363636;
+    --row-bg: #222222; --row-hover: #363636; --head-bg: #1c1c1c;
+    --lbl-tint: rgba(234,241,73,0.10); --lbl-tint-h: rgba(234,241,73,0.18); --ord-tint: rgba(255,255,255,0.07); --ord-tint-h: rgba(255,255,255,0.13);
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3f3f0; --bg2: #ffffff; --bg3: #e9e9e5;
+    --border: #d4d4cf; --border2: #b9b9b3;
+    --text: #1f1f1f; --text2: #4a4a4a; --text3: #767676;
+    --blue: #4a5560; --blue-h: #3a444d; --blue-lt: #6a7580;
+    --input-bg: #ffffff; --input-foc: #fbfbf2;
+    --accent: #EAF149; --accent-h: #dbe23c; --on-accent: #1a1a1a; --nav-hover: #dcdcd6;
+    --row-bg: #ffffff; --row-hover: #ecece6; --head-bg: #e6e6e1;
+    --lbl-tint: rgba(234,241,73,0.40); --lbl-tint-h: rgba(234,241,73,0.55); --ord-tint: rgba(26,90,154,0.10); --ord-tint-h: rgba(26,90,154,0.18);
+  }
+  html[data-theme="light"] .badge-R  { background: #fbeccc; color: #8a5a00; border-color: #e0b860; }
+  html[data-theme="light"] .badge-C  { background: #dcebfa; color: #1f5a96; border-color: #8fb8e0; }
+  html[data-theme="light"] .badge-L  { background: #dff2df; color: #25702a; border-color: #8fcf90; }
+  html[data-theme="light"] .badge-D  { background: #fadede; color: #a02a2a; border-color: #e09090; }
+  html[data-theme="light"] .badge-Q  { background: #eadff8; color: #5a2f9a; border-color: #b898e0; }
+  html[data-theme="light"] .badge-IC { background: #d8f2ea; color: #1a7058; border-color: #80ccb4; }
+  html[data-theme="light"] .badge-X  { background: #f8e8d0; color: #8a5510; border-color: #deb070; }
+  html[data-theme="light"] .badge-U  { background: #e8e8e8; color: #555555; border-color: #b8b8b8; }
+  html[data-theme="light"] .badge-F  { background: #f8e4d0; color: #944a10; border-color: #deaa78; }
+  html[data-theme="light"] { --sel: #1a5a9a; --sel-w: 2px; }
+  html[data-theme="light"] .lbl-check { background: #ffffff; border-color: #8a8a84; }
+  html[data-theme="light"] .lbl-check:hover { border-color: #1f1f1f; }
+  html[data-theme="light"] .lbl-check:checked { background: var(--accent); border-color: #8a8a84; }
+  html[data-theme="light"] .ds-link { color: #1a5a9a; }
+  html[data-theme="light"] .stat-value.warn { color: #a86a10; }
+  html[data-theme="light"] .stat-value.ok { color: #2a7a2a; }
+  html[data-theme="light"] .qty-low { color: #a86a10; }
+  html[data-theme="light"] .qty-ok { color: #2a7a2a; }
+  html[data-theme="light"] .btn-blue, html[data-theme="light"] .btn-purple { color: #ffffff; }
+  html[data-theme="light"] .brand-name { color: var(--text); }
+  /* ===== app shell: sidebar + main ===== */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar { font-family: var(--font-ui); width: 228px; flex: 0 0 228px; background: var(--bg3); border-right: none; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 16px 10px 12px 10px; }
+  .brand { padding: 2px 8px 14px 8px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .brand-name { font-family: 'Michroma', var(--font-ui); font-size: 33px; font-weight: 400; letter-spacing: 0.04em; color: var(--accent); line-height: 1.1; }
+  .brand-sub { font-family: var(--font-ui); font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .brand-ver { font-size: 10px; color: var(--text3); margin-top: 4px; letter-spacing: 0.06em; }
+  .nav-item { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; font-family: var(--font-ui); font-size: 14px; font-weight: 600; color: var(--text2); background: transparent; border: 1px solid transparent; border-radius: var(--radius); padding: 9px 10px; cursor: pointer; margin-bottom: 3px; }
+  .nav-item svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  .nav-item:hover, .nav-item:focus { background: var(--nav-hover); color: var(--text); outline: none; }
+  .nav-item.sel, .nav-item.sel:hover, .nav-item.sel:focus { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .nav-item.sel:focus-visible { box-shadow: inset 0 0 0 2px rgba(0,0,0,0.35); }
+  .nav-spacer { flex: 1; min-height: 12px; }
+  /* ===== v2.2.0: parts table font, row bar, search box ===== */
+  :root { --bar: var(--accent); --search-bg: var(--input-bg); --search-bd: var(--border2); }
+  html[data-theme="charcoal"] { --search-bg: #3c3c3c; --search-bd: #5c5c5c; }
+  html[data-theme="light"] { --bar: #c8b900; --search-bg: #ffffff; --search-bd: #9a9a94; }
+  @font-face { font-family: 'PIB Zero'; font-weight: 400; src: url(data:font/woff;base64,d09GRgABAAAAAAPIAA4AAAAAA9wAAQABAAAAAAAAAAAAAAAAAAAAAAAAAABHUE9TAAADOAAAACAAAAAgRHZMdUdTVUIAAANYAAAAMAAAADAjfiSMT1MvMgAAAbQAAABIAAAAYF+HW3ZTVEFUAAADiAAAAD8AAABI52bMNGNtYXAAAAIEAAAAKwAAADQADACDZ2FzcAAAAzAAAAAIAAAACAAAABBnbHlmAAACOAAAAIQAAACEHxI3qGhlYWQAAAFEAAAANgAAADYjyk7UaGhlYQAAAXwAAAAgAAAAJAZNAS9obXR4AAAB/AAAAAgAAAAIBEwAZ2xvY2EAAAIwAAAABgAAAAYAQgAAbWF4cAAAAZwAAAAYAAAAIAAGACtuYW1lAAACvAAAAF4AAACKCvcesnBvc3QAAAMcAAAAEwAAACD/swAcAAEAAAADmh1NjrCKXw889QADA+gAAAAA2xel1QAAAADnQMs+ADX/9wIjAsoAAAAGAAIAAAAAAAB4nGNgZGBg/vxvPgMDUwSDKYMpkzIDIwMqYAIAYpcDgXicY2BkYGBgYtBiYGYAAUYGNAAABOUAMnicY2BhcmecwMDKwMDUxRTBwMDgDaEZ4xhkGJUYUAEjMsfP38+V4QCDAYMB8+d/8xkYWEwZdWBqGJ8wHWRgYFBgYAYAzN0KrwH0ADICWAA1eJwlx0ENACAMALHCJgEBSMC/CxSNZHzuUkwEljD6aSNl+1T91m17UTIGjAAAAAAAAEIAAAADADX/9wIjAsoADQAZACkAAAUiJjU0NjYzMhYVFAYGJzI2NTQmIyIGFRQWExYHBgcGJyYnJjc2NzYXFgEseX44b1B6fThuUVRRUVRTUlJ6BwcGERAQEQYHBwYREBARCbqwdqFSt7F2olNHj5WWi4yVlY8BOxkYGAsKCgsYGBkYCwoKC3icTcoxCsIwAADAiy2CEnyAm4sP8BcuHbp0DlJqoLYg6f9FzOB2w2Gv0wjtQRCp3jmJPweic/X3XKvbv3NxdNPZLLJi1RtNNrPkbTDKJk/FXZHMsofe6iVZPhARDcYAAHicY2BmAIP/GxhkGLAAACqBAc8AAAEAAf//AA8AAQAAAAoAHAAeAAFERkxUAAgABAAAAAD//wAAAAAAAAABAAAACgAsAC4AA0RGTFQAFGN5cmwAHmxhdG4AHgAEAAAAAP//AAAAAAAAAAAAAHicHcmxDUBQGEbR8/0UBngLSCymQqJ8iTUMZDjhFqe5IiaF9ruoa9t7cPT1zPdHzYDKmJt6MIjK7Cu80EAFSwA=) format('woff'); unicode-range: U+0030; }
+  @font-face { font-family: 'PIB Zero'; font-weight: 600; src: url(data:font/woff;base64,d09GRgABAAAAAAPUAA4AAAAAA/gAAQABAAAAAAAAAAAAAAAAAAAAAAAAAABHUE9TAAADRAAAACAAAAAgRHZMdUdTVUIAAANkAAAAMAAAADAjfiSMT1MvMgAAAbQAAABIAAAAYGBPW35TVEFUAAADlAAAAD0AAABE5W7MMmNtYXAAAAIEAAAAKwAAADQADACDZ2FzcAAAAzwAAAAIAAAACAAAABBnbHlmAAACOAAAAIQAAACEFRNLsWhlYWQAAAFEAAAANgAAADYjyk7UaGhlYQAAAXwAAAAgAAAAJAZNASpobXR4AAAB/AAAAAgAAAAIBEwAYmxvY2EAAAIwAAAABgAAAAYAQgAAbWF4cAAAAZwAAAAYAAAAIAAGACtuYW1lAAACvAAAAGsAAACsDt8hrnBvc3QAAAMoAAAAEwAAACD/swAcAAEAAAADmh1cHIHKXw889QADA+gAAAAA2xel1QAAAADnQMs+ADD/9wIoAsoAAAAGAAIAAAAAAAB4nGNgZGBg/vxvPgMDUwSDAYMBkwYDIwMqYAIAYhoDfHicY2BkYGBgYtBiYGYAAUYGNAAABOUAMnicY2Bh8meKYGBlYGDqYopgYGDwhtCMcQwyjEoMqIARmePn7+fKcIDBgMGA+fO/+QwMLKaMOjA1jE+YDjIwMCgwMAMAvDkKgAH0ADICWAAweJwlx0ENACAMALHCJgEBSMC/CxSNZHzuUkwEljD6aSNl+1T91m17UTIGjAAAAAAAAEIAAAADADD/9wIoAsoADQAZACkAAAUiJjU0NjYzMhYVFAYGJzI2NTQmIyIGFRQWExYHBgcGJyYnJjc2NzYXFgEse4E6cFJ8gDpwUk1JSU1MSkp9CAgIFRQUFQgICAgVFBQVCbuvd6BSt7F1olRWh46Pg4OPjocBMh8eHg0NDQ0eHh8eDQ0NDXicbcu7CoJQAADQcyuEQqIvkNr7AOdoaXGooFlK7IIPCP3/hu7YdpaDTGUprNaCguSFreLnQO6YHOTK5MzOOflg464yG0ST0d5NoxedjDovV43WrFP7eGhErbfJxaTWiZ5/1qhXG76BnxSqAHicY2BmAIP/GxhkGLAAACqBAc8AAAEAAf//AA8AAQAAAAoAHAAeAAFERkxUAAgABAAAAAD//wAAAAAAAAABAAAACgAsAC4AA0RGTFQAFGN5cmwAHmxhdG4AHgAEAAAAAP//AAAAAAAAAAAAAHicHckxCoAwAATBuShiaeEHBB9la6WCZcDvS9JsMStiVrD27sp33TV46vmm/dGigUzlwCBKNp34AavSBFAAAAA=) format('woff'); unicode-range: U+0030; }
+  @font-face { font-family: 'PIB Zero'; font-weight: 700; src: url(data:font/woff;base64,d09GRgABAAAAAAPEAA4AAAAAA9AAAQABAAAAAAAAAAAAAAAAAAAAAAAAAABHUE9TAAADNAAAACAAAAAgRHZMdUdTVUIAAANUAAAAMAAAADAjfiSMT1MvMgAAAbQAAABIAAAAYGCzW2dTVEFUAAADhAAAAD0AAABE5dLMM2NtYXAAAAIEAAAAKwAAADQADACDZ2FzcAAAAywAAAAIAAAACAAAABBnbHlmAAACOAAAAIQAAACEBxhcu2hlYWQAAAFEAAAANgAAADYjy07UaGhlYQAAAXwAAAAgAAAAJAZNASVobXR4AAAB/AAAAAgAAAAIBEwAXWxvY2EAAAIwAAAABgAAAAYAQgAAbWF4cAAAAZwAAAAYAAAAIAAGACtuYW1lAAACvAAAAFsAAACECmsd0nBvc3QAAAMYAAAAEwAAACD/swAcAAEAAAADmh1/aGieXw889QADA+gAAAAA2xel1QAAAADnQMs+ACv/9gItAssAAQAGAAIAAAAAAAB4nGNgZGBg/vxvPgMDUwSDNoM2ky4DIwMqYAIAYZ0Dd3icY2BkYGBgYtBiYGYAAUYGNAAABOUAMnicY2BhimDaw8DKwMDUxRTBwMDgDaEZ4xhkGJUYUAEjMsfP38+VYQGDAYMB8+d/8xkYWEwZdWBqGJ8wHWRgYFBgYAYA3uoKzQH0ADICWAAreJwlx0ENACAMALHCJgEBSMC/CxSNZHzuUkwEljD6aSNl+1T91m17UTIGjAAAAAAAAEIAAAADACv/9gItAssADQAZACkAAAUiJjU0NjYzMhYVFAYGJzI2NTQmIyIGFRQWExYHBgcGJyYnJjc2NzYXFgEsfYQ7c1N+gztyVERBQURDQkJ/CgoLGBkZGAsKCgsYGRkYCr2vdqFSuLB1o1VpfoaGeXmGhn4BJyYlJQ8PDw8lJSYlDw8PD3icTcorDsIwAADQVyD8UrkDMM8p5jATGPQCZDTZVlPuTwgVuCcetnprYXMQRKpX9uLPgaip/p5T9e7vtI7Oem+LpMg62eTh5ikZvRQXxWCS3F1ls8HyAbQCDFoAeJxjYGYAg/8bGGQYsAAAKoEBzwAAAQAB//8ADwABAAAACgAcAB4AAURGTFQACAAEAAAAAP//AAAAAAAAAAEAAAAKACwALgADREZMVAAUY3lybAAebGF0bgAeAAQAAAAA//8AAAAAAAAAAAAAeJwdybEJgDAARcH7UdDSwgUEF7NSwTLgcg4nSfOKeyJmBWvvrrznVYO7Hk/aHy0ayFQ+DKJk04kfs1MEtQAAAA==) format('woff'); unicode-range: U+0030; }
+  @font-face { font-family: 'PIB Zero'; font-weight: 800; src: url(data:font/woff;base64,d09GRgABAAAAAAPUAA4AAAAAA/wAAQABAAAAAAAAAAAAAAAAAAAAAAAAAABHUE9TAAADSAAAACAAAAAgRHZMdUdTVUIAAANoAAAAMAAAADAjfiSMT1MvMgAAAbQAAABIAAAAYGEXW5JTVEFUAAADmAAAADwAAABE5jbMNGNtYXAAAAIEAAAAKwAAADQADACDZ2FzcAAAA0AAAAAIAAAACAAAABBnbHlmAAACOAAAAIQAAACE+htwyWhlYWQAAAFEAAAANgAAADYjyk7UaGhlYQAAAXwAAAAgAAAAJAZNAR9obXR4AAAB/AAAAAgAAAAIBEwAV2xvY2EAAAIwAAAABgAAAAYAQgAAbWF4cAAAAZwAAAAYAAAAIAAGACtuYW1lAAACvAAAAG4AAACwDxQid3Bvc3QAAAMsAAAAEwAAACD/swAcAAEAAAADmh2OgjXwXw889QADA+gAAAAA2xel1QAAAADnQMs+ACX/9QIzAswAAAAGAAIAAAAAAAB4nGNgZGBg/vxvPgMDUwSDKoMqkzEDIwMqYAIAYQcDcXicY2BkYGBgYtBiYGYAAUYGNAAABOUAMnicY2BhSmZWYGBlYGDqYopgYGDwhtCMcQwyjEoMqIARmePn7+fKcIDBgMGA+fO/+QwMLKaMOjA1jE+YDjIwMCgwMAMAr/EKXQH0ADICWAAleJwlx0ENACAMALHCJgEBSMC/CxSNZHzuUkwEljD6aSNl+1T91m17UTIGjAAAAAAAAEIAAAADACX/9QIzAswADQAZACkAAAUiJjU0NjYzMhYVFAYGJzI2NTQmIyIGFRQWExYHBgcGJyYnJjc2NzYXFgEsgIc9dVWBhj10Vjo4ODo6ODiCDAwNHR4eHQ0MDA0dHh4dC7+vdaFTubB1o1Z+c319bm59fXMBGi0sLBMSEhMsLC0sExISE3icbcsxCsIwAADAi4qoFAdfUD/gAxwFBRcHF12DllqoLZQUfL6DGd1uOcxdTIXZUlCSPbFW/hwo7LKDwj57YeOUvbVydzHqNJJe6egjGUQHvdbTVaU2akWDm0qj9pKcJVGr8fj7em9R9wXlYxWoAAB4nGNgZgCD/xsYZBiwAAAqgQHPAAABAAH//wAPAAEAAAAKABwAHgABREZMVAAIAAQAAAAA//8AAAAAAAAAAQAAAAoALAAuAANERkxUABRjeXJsAB5sYXRuAB4ABAAAAAD//wAAAAAAAAAAAAB4nB3JIQ6AMAAEwbkWUYngAZDwMRSQIJvwfVLMilkRTcHyd1fe8+rB3Y8n409mA6TVFVWUbH7iA6foBBs=) format('woff'); unicode-range: U+0030; }
+  .tbl-wrap table, #tbody td, .tbl-wrap th { font-family: 'PIB Zero', var(--font-ui); font-variant-numeric: tabular-nums; }
+  .tbl-wrap th { font-size: 11px; }
+  #tbody td { font-size: 14.5px; }
+  .oqty-input, .lbl-check { font-family: 'PIB Zero', var(--font-ui); }
+  #tbody tr:hover td:first-child { box-shadow: inset 4px 0 0 var(--bar); }
+  #tbody tr:focus-within td:first-child { box-shadow: inset 0 var(--sel-w) 0 var(--sel), inset 0 calc(-1 * var(--sel-w)) 0 var(--sel), inset var(--sel-w) 0 0 var(--sel); }
+  .search-wrap input { background: var(--search-bg); border: 1px solid var(--search-bd); }
+  .search-wrap input::placeholder { color: var(--text2); opacity: 1; }
+  .search-wrap:hover input { box-shadow: inset 4px 0 0 var(--bar); }
+  .search-wrap:hover .search-icon, .search-wrap:focus-within .search-icon { color: var(--bar); }
+  .search-wrap input:focus { background: var(--search-bg); border-color: var(--bar); box-shadow: 0 0 0 1px var(--bar); }
+  .search-wrap .search-icon { font-size: 16px; }
+  .search-wrap input { font-family: var(--font-ui); font-size: 13px; }
+  /* ===== v2.4.0: edit window ===== */
+  #form-panel.open { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(980px, 94vw); max-height: 92vh; overflow-y: auto; z-index: 900; margin: 0; padding: 1.6rem 1.9rem 1.5rem; border: 1px solid var(--border2); border-radius: 10px; background: var(--bg2);
+    box-shadow: 0 0 0 100vmax rgba(0,0,0,0.5), 0 34px 90px rgba(0,0,0,0.7), 0 10px 28px rgba(0,0,0,0.45); animation: formIn 0.14s ease-out; }
+  html[data-theme="light"] #form-panel.open { box-shadow: 0 0 0 100vmax rgba(20,20,20,0.34), 0 34px 90px rgba(0,0,0,0.38), 0 10px 28px rgba(0,0,0,0.22); }
+  @keyframes formIn { from { opacity: 0; transform: translate(-50%, -48%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  #form-panel h2 { font-size: 13px; color: var(--text2); margin-bottom: 1.1rem; padding-right: 36px; }
+  .form-x { position: absolute; top: 12px; right: 14px; width: 30px; height: 30px; border: none; background: transparent; color: var(--text2); font-size: 22px; line-height: 1; border-radius: var(--radius); cursor: pointer; }
+  .form-x:hover, .form-x:focus-visible { color: var(--bar); background: var(--row-hover); outline: none; }
+  .qty-step { display: inline-flex; gap: 4px; align-items: center; }
+  .qty-step .qs-btn { width: 34px; height: 34px; padding: 0; background: var(--blue); color: #fff; border-color: var(--blue-lt); font-size: 16px; justify-content: center; }
+  .qty-step .finput { width: 96px; height: 34px; box-sizing: border-box; text-align: center; font-size: 14px; font-family: 'PIB Zero', var(--font-ui); -moz-appearance: textfield; appearance: textfield; }
+  .qty-step .finput { background: var(--blue); color: #fff; border: 1px solid var(--blue-lt); }
+  .qty-step .finput::placeholder { color: rgba(255,255,255,0.55); opacity: 1; }
+  .qty-step .finput:hover { border-color: var(--bar); }
+  .qty-step .finput:focus { background: var(--blue); color: #fff; outline: none; border-color: var(--bar); box-shadow: 0 0 0 1px var(--bar); }
+  .qty-step .finput::selection { background: rgba(255,255,255,0.28); color: #fff; }
+  .qty-step .finput::-webkit-outer-spin-button, .qty-step .finput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #tbody tr.row-editing td { box-shadow: inset 0 var(--sel-w) 0 var(--sel), inset 0 calc(-1 * var(--sel-w)) 0 var(--sel); }
+  #tbody tr.row-editing td:first-child { box-shadow: inset 0 var(--sel-w) 0 var(--sel), inset 0 calc(-1 * var(--sel-w)) 0 var(--sel), inset var(--sel-w) 0 0 var(--sel); }
+  #tbody tr.row-editing td:last-child { box-shadow: inset 0 var(--sel-w) 0 var(--sel), inset 0 calc(-1 * var(--sel-w)) 0 var(--sel), inset calc(-1 * var(--sel-w)) 0 0 var(--sel); }
+  /* ===== help page ===== */
+  .help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 1400px; }
+  .help-card { background: var(--bg2); border-radius: var(--radius-lg); padding: 16px 20px 14px; }
+  .help-card h3 { font-family: var(--font-ui); font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; margin-bottom: 8px; }
+  html[data-theme="light"] .help-card h3 { color: var(--text); }
+  .help-card table { width: 100%; border-collapse: collapse; }
+  .help-card td { padding: 5px 0; vertical-align: top; font-family: var(--font-ui); font-size: 13px; line-height: 1.5; color: var(--text2); }
+  .help-card td { white-space: normal; overflow: visible; text-overflow: clip; max-width: none; }
+  .help-card td.hk { width: 190px; padding-right: 14px; color: var(--text); white-space: nowrap; }
+  .help-card tr + tr td { border-top: 1px solid var(--border); }
+  kbd { font-family: var(--font-ui); font-size: 11.5px; font-weight: 700; padding: 1px 7px; border: 1px solid var(--border2); border-bottom-width: 2px; border-radius: 4px; background: var(--bg3); color: var(--text); }
+  /* ===== v2.8.0: edit window font and focus ===== */
+  #form-panel, #form-panel input, #form-panel select, #form-panel textarea, #form-panel button, #form-panel label { font-family: 'PIB Zero', var(--font-ui); font-variant-numeric: tabular-nums; }
+  #form-panel input, #form-panel select, #form-panel textarea { font-size: 13.5px; }
+  #form-panel .btn { font-size: 13px; }
+  #form-panel input:focus, #form-panel select:focus, #form-panel textarea:focus, #form-panel button:focus-visible { outline: none; border-color: var(--bar); box-shadow: 0 0 0 1px var(--bar); }
+  /* ===== v2.8.1: stock row and window background ===== */
+  .row3 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .row3 .form-group { min-width: 0; }
+  .row3 input.arrow-step { width: 150px; max-width: 100%; }
+  html[data-theme="charcoal"] #form-panel.open { background: #333333; }
+  html[data-theme="classic"] #form-panel.open { background: #2a4a69; }
+  /* ===== v2.9.0: three-column edit window ===== */
+  #form-panel .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #form-panel .cap-fields.visible, #form-panel .res-fields.visible, #form-panel .f-fields.visible,
+  #form-panel .l-fields.visible, #form-panel .q-fields.visible, #form-panel .d-fields.visible { display: contents; }
+  #form-panel .cap-divider { display: none; }
+  #form-panel .form-group { min-width: 0; }
+  .side-status { border-top: none; padding: 10px 8px 0 8px; display: flex; flex-direction: column; gap: 9px; }
+  .ss-row { display: flex; gap: 9px; align-items: flex-start; }
+  .ss-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); margin-top: 4px; flex: 0 0 8px; }
+  .ss-dot.ok { background: #5cb85c; }
+  .ss-dot.bad { background: #e07070; }
+  .ss-title { font-size: 11px; color: var(--text2); }
+  .ss-text { font-size: 10px; color: var(--text3); word-break: break-word; line-height: 1.35; }
+  .main { flex: 1; min-width: 0; padding: 1.5rem 1.75rem; }
+  .page-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 1.1rem; }
+  .page-head h1, .page-title { font-family: var(--font-ui); font-size: 24px; font-weight: 700; color: var(--text); }
+  .page-head .btn { margin-left: auto; align-self: center; height: 34px; padding: 0 16px; font-weight: 600; }
+  .page-desc { font-family: var(--font-ui); color: var(--text2); font-size: 13px; line-height: 1.5; margin: 4px 0 18px 0; max-width: 680px; }
+  .act { display: flex; align-items: center; gap: 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg2); margin-bottom: 8px; max-width: 820px; }
+  .act .btn { min-width: 210px; justify-content: center; flex: none; }
+  .act-desc { font-family: var(--font-ui); color: var(--text2); font-size: 12.5px; line-height: 1.45; }
+  .btn-primary { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); font-weight: 700; }
+  .btn-primary:hover { background: var(--accent-h); }
+  .lbl-count, .order-count { color: inherit; font-weight: 700; }
+  .page-block { max-width: 820px; }
+  #nb-log:empty { display: none; }
+  #nb-log { display: block; margin: 12px 0 0 0; max-width: 820px; padding: 6px 8px; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; font: 11px/1.4 monospace; color: var(--text); max-height: 160px; overflow: auto; white-space: pre-wrap; }
+  @media (max-width: 900px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; flex: none; height: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-name">PIB</div>
+    <div class="brand-sub">Parts Inventory Bench</div>
+    <div class="brand-ver">v2.9.0</div>
+  </div>
+  <nav id="nav" aria-label="main menu">
+    <button class="nav-item sel" data-page="parts" tabindex="0" onclick="showPage('parts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Parts</button>
+    <button class="nav-item" data-page="database" tabindex="-1" onclick="showPage('database')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Database</button>
+    <button class="nav-item" data-page="labels" tabindex="-1" onclick="showPage('labels')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8.5L21 12.5 12.5 21 3 11.5z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>Labels</button>
+    <button class="nav-item" data-page="printer" tabindex="-1" onclick="showPage('printer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><rect x="7" y="14" width="10" height="7"/></svg>Printer</button>
+    <button class="nav-item" data-page="order" tabindex="-1" onclick="showPage('order')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20.5 8H6"/></svg>Order</button>
+    <button class="nav-item" data-page="settings" tabindex="-1" onclick="showPage('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="18" r="2.2"/></svg>Settings</button>
+    <button class="nav-item" data-page="help" tabindex="-1" onclick="showPage('help')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.8"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/></svg>Help</button>
+  </nav>
+  <div class="nav-spacer"></div>
+  <div class="side-status">
+    <div class="ss-row"><span class="ss-dot" id="nb-dot"></span>
+      <div><div class="ss-title">Printer M2-H</div><div class="ss-text" id="nb-status">not connected</div></div></div>
+    <div class="ss-row"><span class="ss-dot" id="dk-dot"></span>
+      <div><div class="ss-title">DigiKey API</div><div class="ss-text" id="dk-status">not checked</div></div></div>
+    <div class="ss-row"><span class="ss-dot ok"></span>
+      <div><div class="ss-title">Database &middot; pib_db</div><div class="ss-text" id="db-status"></div></div></div>
+  </div>
+</aside>
+<main class="main">
+
+  <section class="page" id="page-parts">
+  <div class="page-head">
+    <h1 class="page-title">Parts</h1>
+    <button class="btn btn-primary" id="add-btn" tabindex="-1" onclick="openAdd()">+ add part</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row" id="stats"></div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search" class="finput-toolbar" placeholder="search value, part no., mfr…">
+    </div>
+    <select id="filter-type" class="finput-toolbar" tabindex="-1">
+      <option value="">all types</option>
+      <option>R</option><option>C</option><option>L</option>
+      <option>D</option><option>Q</option><option>IC</option>
+      <option>X</option><option>F</option><option>U</option>
+    </select>
+    <select id="filter-size" class="finput-toolbar" tabindex="-1">
+      <option value="">all sizes</option>
+      <option>0201</option><option>0402</option><option>0603</option><option>0805</option>
+      <option>1206</option><option>1210</option><option>2512</option>
+      <option>SOT-23</option><option>SOT-23-5</option><option>SOT-223</option>
+      <option>SOT-89</option><option>SOT-363</option>
+      <option>TO-92</option><option>TO-252</option><option>TO-263</option>
+      <option>8-SOIC</option><option>14-SOIC</option><option>16-SOIC</option>
+      <option>8-TSSOP</option><option>14-TSSOP</option><option>16-TSSOP</option><option>20-TSSOP</option>
+      <option>8-MSOP</option><option>8-DFN</option><option>16-QFN</option><option>32-QFN</option>
+      <option>DIP-8</option><option>DIP-14</option><option>DIP-16</option>
+      <option>SOP-8</option><option>QFP</option><option>LQFP</option><option>TQFP</option>
+      <option>SC-70</option><option>SOD-123</option><option>SOD-323</option>
+      <option>other</option>
+    </select>
+    <button type="button" class="btn btn-neutral" id="arch-btn" tabindex="-1" onclick="toggleArchived()" title="show archived (hidden) parts">archived (0)</button>
+  </div>
+
+  <!-- Add / Edit form -->
+  <div class="panel" id="form-panel">
+    <button type="button" class="form-x" tabindex="-1" onclick="requestCloseForm()" title="close (Esc)" aria-label="close">×</button>
+    <h2 id="form-title">add part</h2>
+    <div id="form-badge" style="display:none;margin:-4px 0 10px 0;padding:6px 10px;border-radius:4px;font-size:12px;font-weight:600;color:#fff"></div>
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label>part number</label>
+        <div class="input-row">
+          <input type="text" id="f-pn" class="finput" placeholder="e.g. RC0603FR-0710KL" onkeydown="pnEnter(event)" oninput="this.value=this.value.toUpperCase()">
+          <button class="btn btn-purple" id="lookup-btn" onclick="lookupPart()" title="auto-fill from DigiKey">⬇ lookup</button>
+          <button class="btn btn-neutral" id="copy-btn" onclick="copyPN()" title="copy part number to clipboard">⎘ copy</button>
+        </div>
+        <span id="lookup-status" class="lookup-status"></span>
+      </div>
+
+      <div class="form-group">
+        <label>type *</label>
+        <select id="f-type" class="finput" onchange="onTypeChange()">
+          <option>R</option><option>C</option><option>L</option>
+          <option>D</option><option>Q</option><option>IC</option>
+          <option>X</option><option>F</option><option>U</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>value *</label>
+        <input type="text" id="f-value" class="finput" placeholder="e.g. 10k, 100n, 3.3V">
+      </div>
+      <div class="form-group">
+        <label>size / package</label>
+        <input type="text" id="f-size" class="finput" list="size-list" placeholder="e.g. 0603, 8-SOIC">
+        <datalist id="size-list">
+          <option>0201</option><option>0402</option><option>0603</option><option>0805</option>
+          <option>1206</option><option>1210</option><option>2512</option>
+          <option>SOT-23</option><option>SOT-23-5</option><option>SOT-223</option>
+          <option>SOT-89</option><option>SOT-363</option>
+          <option>TO-92</option><option>TO-252</option><option>TO-263</option>
+          <option>8-SOIC</option><option>14-SOIC</option><option>16-SOIC</option>
+          <option>8-TSSOP</option><option>14-TSSOP</option><option>16-TSSOP</option><option>20-TSSOP</option>
+          <option>8-MSOP</option><option>8-DFN</option><option>16-QFN</option><option>32-QFN</option>
+          <option>DIP-8</option><option>DIP-14</option><option>DIP-16</option>
+          <option>SOP-8</option><option>QFP</option><option>LQFP</option><option>TQFP</option>
+          <option>SC-70</option><option>SOD-123</option><option>SOD-323</option>
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label>tolerance</label>
+        <input type="text" id="f-tol" class="finput" placeholder="e.g. 1%, 5%">
+      </div>
+      <div class="cap-fields" id="cap-fields">
+        <hr class="cap-divider"><hr class="cap-divider">
+        <div class="form-group">
+          <label>dielectric</label>
+          <select id="f-diel" class="finput">
+            <option value="">— select —</option>
+            <option>C0G / NP0</option><option>X5R</option><option>X6S</option><option>X7R</option><option>X7S</option><option>X8R</option><option>Y5V</option><option>Z5U</option>
+            <option>electrolytic</option><option>tantalum</option><option>film</option><option>other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>voltage rating</label>
+          <input type="text" id="f-volt" class="finput" placeholder="e.g. 10V, 50V">
+        </div>
+      </div>
+
+      <div class="res-fields" id="res-fields">
+        <hr class="cap-divider"><hr class="cap-divider">
+        <div class="form-group">
+          <label>composition</label>
+          <select id="f-comp" class="finput">
+            <option value="">— select —</option>
+            <option>thick film</option>
+            <option>thin film</option>
+            <option>metal film</option>
+            <option>metal oxide film</option>
+            <option>wirewound</option>
+            <option>foil</option>
+            <option>carbon film</option>
+            <option>carbon composition</option>
+            <option>other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>power rating</label>
+          <input type="text" id="f-pwr" class="finput" placeholder="e.g. 100mW, 1/4W">
+        </div>
+        <div class="form-group full">
+          <label>temperature coefficient</label>
+          <input type="text" id="f-tc" class="finput" placeholder="e.g. ±100 ppm/°C, ±25 ppm/°C">
+        </div>
+      </div>
+
+      <div class="f-fields" id="f-fields">
+        <hr class="cap-divider"><hr class="cap-divider">
+        <div class="form-group">
+          <label>fuse type</label>
+          <select id="f-ftype" class="finput">
+            <option value="">— select —</option>
+            <option>fast acting</option>
+            <option>slow blow</option>
+            <option>very fast acting</option>
+            <option>time delay</option>
+            <option>resettable PTC</option>
+            <option>other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>voltage rating</label>
+          <input type="text" id="f-fvolt" class="finput" placeholder="e.g. 32V, 125V, 250V">
+        </div>
+        <div class="form-group">
+          <label>breaking capacity</label>
+          <input type="text" id="f-fbreak" class="finput" placeholder="e.g. 50A, 1500A">
+        </div>
+        <div class="form-group">
+          <label>response time</label>
+          <input type="text" id="f-fresp" class="finput" placeholder="e.g. 10ms @ 2x In">
+        </div>
+      </div>
+
+      <div class="l-fields" id="l-fields">
+        <hr class="cap-divider"><hr class="cap-divider">
+        <div class="form-group">
+          <label>inductor type</label>
+          <select id="f-ltype" class="finput" onchange="onLtypeChange()">
+            <option value="">— select —</option>
+            <option>wire wound</option>
+            <option>multilayer</option>
+            <option>thin film</option>
+            <option>ferrite bead</option>
+            <option>power inductor</option>
+            <option>common mode choke</option>
+            <option>other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>rated current</label>
+          <input type="text" id="f-lir" class="finput" placeholder="e.g. 100mA, 2A">
+        </div>
+        <div class="form-group" id="ferrite-imp-group" style="display:none">
+          <label>impedance @ 100MHz</label>
+          <input type="text" id="f-imp" class="finput" placeholder="e.g. 600Ω, 1kΩ">
+        </div>
+        <div class="form-group" id="ferrite-dcr-group" style="display:none">
+          <label>DCR max</label>
+          <input type="text" id="f-ldcr" class="finput" placeholder="e.g. 250mΩ">
+        </div>
+      </div>
+
+      <div class="q-fields" id="q-fields">
+        <hr class="cap-divider"><hr class="cap-divider">
+        <div class="form-group">
+          <label>channel type</label>
+          <select id="f-chan" class="finput">
+            <option value="">— select —</option>
+            <option>N-MOS</option>
+            <option>P-MOS</option>
+            <option>NPN</option>
+            <option>PNP</option>
+            <option>JFET-N</option>
+            <option>JFET-P</option>
+            <option>IGBT-N</option>
+            <option>IGBT-P</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Id continuous (A)</label>
+          <input type="text" id="f-id" class="finput" placeholder="e.g. 200mA, 10A">
+        </div>
+      </div>
+
+      <div class="d-fields" id="d-fields">
+        <hr class="cap-divider"><hr class="cap-divider">
+        <div class="form-group">
+          <label>technology / type</label>
+          <select id="f-dtype" class="finput" onchange="onDtypeChange()">
+            <option value="">— select —</option>
+            <option>standard</option>
+            <option>Schottky</option>
+            <option>Zener</option>
+            <option>TVS — unidirectional</option>
+            <option>TVS — bidirectional</option>
+            <option>Schottky TVS</option>
+            <option>fast recovery</option>
+            <option>ultra-fast recovery</option>
+            <option>rectifier</option>
+            <option>switching</option>
+            <option>LED</option>
+            <option>other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vr DC reverse voltage max</label>
+          <input type="text" id="f-vbr" class="finput" placeholder="e.g. 40V, 100V">
+        </div>
+        <div class="form-group">
+          <label>Io average rectified current</label>
+          <input type="text" id="f-io" class="finput" placeholder="e.g. 1A, 500mA">
+        </div>
+        <div class="form-group">
+          <label>Vbr breakdown / Vz Zener</label>
+          <input type="text" id="f-vz" class="finput" placeholder="e.g. 5.1V, 15V">
+        </div>
+        <div class="form-group" id="led-colour-group" style="display:none">
+          <label>LED colour</label>
+          <select id="f-led-colour" class="finput">
+            <option value="">— select —</option>
+            <option>red</option>
+            <option>orange</option>
+            <option>amber</option>
+            <option>yellow</option>
+            <option>green</option>
+            <option>blue</option>
+            <option>white</option>
+            <option>warm white</option>
+            <option>cool white</option>
+            <option>UV</option>
+            <option>IR</option>
+            <option>RGB</option>
+            <option>other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>digikey part number</label>
+        <input type="text" id="f-dkpn" class="finput" placeholder="filled automatically by lookup">
+      </div>
+      <div class="form-group full">
+        <label>part description</label>
+        <input type="text" id="f-pdesc" class="finput" placeholder="filled automatically by lookup">
+      </div>
+      <div class="form-group full">
+        <label>manufacturer</label>
+        <input type="text" id="f-mfr" class="finput" placeholder="type or select…"
+               autocomplete="off" oninput="filterMfr()" onfocus="filterMfr()" onblur="hideMfr()">
+        <div class="mfr-list" id="mfr-list"></div>
+      </div>
+      <div class="form-group full">
+        <label>datasheet URL</label>
+        <input type="text" id="f-ds" class="finput" placeholder="https://…  (filled automatically by lookup)">
+      </div>
+
+      <div class="form-group full">
+        <label>notes</label>
+        <input type="text" id="f-notes" class="finput" placeholder="optional notes">
+      </div>
+      <div class="row3">
+      <div class="form-group">
+        <label>quantity *</label>
+        <div class="qty-step"><button type="button" class="btn btn-sm qs-btn" tabindex="-1" data-for="f-qty" data-d="-1" title="decrease" aria-label="decrease">−</button><input type="number" id="f-qty" class="finput" placeholder="0" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();savePart();}"><button type="button" class="btn btn-sm qs-btn" tabindex="-1" data-for="f-qty" data-d="1" title="increase" aria-label="increase">+</button></div>
+      </div>
+      <div class="form-group">
+        <label>low stock alert</label>
+        <input type="number" id="f-low" class="finput arrow-step" placeholder="10" min="0">
+      </div>
+      <div class="form-group">
+        <label>order quantity</label>
+        <input type="number" id="f-oqty" class="finput arrow-step" placeholder="0" min="0">
+      </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-neutral" id="archive-part-btn" onclick="archiveFromForm()" style="display:none;margin-right:auto" title="hide this part from the list">archive part</button>
+      <button class="btn btn-neutral" id="cancel-btn" onclick="requestCloseForm()" tabindex="0">cancel</button>
+      <button class="btn btn-neutral" id="print-label-btn" onclick="printLabel()" style="display:none">🖨 print label</button>
+      <button class="btn btn-neutral" id="nb-form-btn" onclick="nbPrintForm()">🖨 M2-H label</button>
+      <button class="btn btn-green" onclick="savePart()" id="save-btn" tabindex="0">✔ save part</button>
+      <button class="btn btn-amber" onclick="savePart(true)" id="save-mark-btn" tabindex="0">✔ save &amp; mark label</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24px" title="mark for label print">🏷</th>
+          <th style="width:40px" class="sortable" onclick="sortBy('num')">no.</th>
+          <th style="width:66px" class="sortable" onclick="sortBy('value')">value</th>
+          <th style="width:46px" class="sortable" onclick="sortBy('tol')">tol.</th>
+          <th style="width:76px" class="sortable" onclick="sortBy('size')">size</th>
+          <th style="width:160px">characteristic</th>
+          <th style="width:136px" class="sortable" onclick="sortBy('pn')">part no.</th>
+          <th style="width:130px" class="sortable" onclick="sortBy('mfr')">manufacturer</th>
+          <th style="width:32px">DS</th>
+          <th style="width:44px" class="sortable" onclick="sortBy('qty')">qty</th>
+          <th style="width:66px" class="sortable" onclick="sortBy('oqty')" title="order quantity">order</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty" style="display:none">no parts found — add one above</div>
+    <div class="pagination" id="pagination" style="display:none">
+      <button class="pg-btn" tabindex="-1" id="pg-first" onclick="goPage(0)" title="first page">«</button>
+      <button class="pg-btn" tabindex="-1" id="pg-prev"  onclick="goPage(currentPage-1)" title="previous">‹</button>
+      <button class="pg-btn" tabindex="-1" id="pg-next"  onclick="goPage(currentPage+1)" title="next">›</button>
+      <button class="pg-btn" tabindex="-1" id="pg-last"  onclick="goPage(totalPages-1)" title="last page">»</button>
+      <span class="page-info" id="pg-info"></span>
+    </div>
+  </div>
+  </section>
+
+  <section class="page" id="page-database" style="display:none">
+    <h1 class="page-title">Database</h1>
+    <p class="page-desc">Keep your parts list safe. The database is saved automatically in this browser; use these functions for files and backups.</p>
+    <div class="act"><button class="btn btn-blue" onclick="exportJSON()">Export JSON</button><span class="act-desc">Save the whole database, including settings, as a JSON file.</span></div>
+    <div class="act"><button class="btn btn-blue" onclick="makeBackup()">Backup with date</button><span class="act-desc">Save a copy whose file name contains today's date.</span></div>
+    <div class="act"><button class="btn btn-blue" onclick="loadBackup()">Restore backup&hellip;</button><span class="act-desc">Load a backup file. PIB warns you before it replaces the current database.</span></div>
+    <div class="act"><button class="btn btn-blue" onclick="exportCSV()">Export CSV</button><span class="act-desc">Export the parts list for a spreadsheet program.</span></div>
+    <div class="act"><button class="btn btn-blue" onclick="fixNumbers()">Fix part numbers</button><span class="act-desc">Assign new numbers to parts whose number does not match their type. Asks for confirmation first.</span></div>
+  </section>
+
+  <section class="page" id="page-labels" style="display:none">
+    <h1 class="page-title">Labels</h1>
+    <p class="page-desc">Mark parts in the list with the label checkbox, then print all marked labels at once.</p>
+    <div class="act"><button class="btn btn-blue" onclick="printMarkedLabels()" id="print-marked-btn">Print marked <span id="marked-count" class="lbl-count"></span></button><span class="act-desc">Print the labels of all parts marked with the label checkbox, on the M2-H or on A4 paper.</span></div>
+    <div class="act"><button class="btn btn-red" onclick="clearMarks()">Clear marks</button><span class="act-desc">Remove the label mark from all parts.</span></div>
+  </section>
+
+  <section class="page" id="page-printer" style="display:none">
+    <h1 class="page-title">Printer</h1>
+    <p class="page-desc">Niimbot M2-H label printer. The connection status is shown at the bottom left.</p>
+    <div class="act"><button class="btn btn-blue" onclick="nbConnect()" id="nb-connect-btn">Connect printer</button><span class="act-desc">Niimbot M2-H with 40&times;20 mm labels, over Bluetooth. Requires Chrome or Edge and a page served from localhost.</span></div>
+    <div class="act"><button class="btn btn-blue" onclick="nbTestLabel()">Test label</button><span class="act-desc">Print one sample label to check alignment and the barcode.</span></div>
+    <div class="act"><button class="btn btn-blue" onclick="nbPrintMarked()">Print marked on M2-H</button><span class="act-desc">Print the labels of all marked parts directly on the M2-H.</span></div>
+    <div id="nb-log"></div>
+  </section>
+
+  <section class="page" id="page-order" style="display:none">
+    <h1 class="page-title">Order</h1>
+    <p class="page-desc">Enter order quantities in the parts list, then create the DigiKey cart or an order file.</p>
+    <div class="act"><button class="btn btn-blue" onclick="openDigiKeyCart()">Open DigiKey cart <span id="order-count" class="order-count"></span></button><span class="act-desc">Send all parts with an order quantity to a DigiKey cart.</span></div>
+    <div class="act"><button class="btn btn-blue" onclick="exportOrderCSV()">Export order CSV</button><span class="act-desc">Save the order list as a CSV file that DigiKey can import.</span></div>
+    <div class="act"><button class="btn btn-blue" id="dk-check-btn" onclick="dkCheckData()">Check DigiKey data</button><span class="act-desc">Check that every part has a DigiKey part number and a description. Missing data is searched at DigiKey and saved to the part.</span></div>
+    <div class="act"><button class="btn btn-red" onclick="clearOrder()">Clear order</button><span class="act-desc">Set all order quantities back to zero.</span></div>
+  </section>
+
+  <section class="page" id="page-help" style="display:none">
+    <h1 class="page-title">Help</h1>
+    <p class="page-desc">Keyboard control and short notes. Open this page at any time with the <kbd>?</kbd> key.</p>
+    <div class="help-grid">
+      <div class="help-card"><h3>Starting and searching</h3><table><tr><td class="hk">Program start</td><td>Opens on the Parts page with the cursor in the search field.</td></tr><tr><td class="hk">Typing</td><td>The list is filtered while you type (value, part number, manufacturer, characteristics).</td></tr><tr><td class="hk"><kbd>Esc</kbd></td><td>Clears the search text.</td></tr><tr><td class="hk"><kbd>Tab</kbd> / <kbd>&darr;</kbd></td><td>Jumps to the first part in the list.</td></tr><tr><td class="hk"><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Leaves to the menu on the left.</td></tr></table></div>
+      <div class="help-card"><h3>Moving in the parts list</h3><table><tr><td class="hk"><kbd>Tab</kbd></td><td>Back to the search field, text selected.</td></tr><tr><td class="hk"><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Select the previous or next part (yellow frame). Continues over page boundaries; up on the first part returns to the search field.</td></tr><tr><td class="hk"><kbd>Page up</kbd> <kbd>Page down</kbd></td><td>Previous or next page.</td></tr><tr><td class="hk"><kbd>Home</kbd> <kbd>End</kbd></td><td>First or last part of the page.</td></tr><tr><td class="hk"><kbd>Enter</kbd></td><td>Opens the selected part in the edit window (double-click does the same).</td></tr></table></div>
+      <div class="help-card"><h3>Actions on the selected part</h3><table><tr><td class="hk"><kbd>Space</kbd></td><td>Mark or unmark the part for label printing (yellow tint in the list).</td></tr><tr><td class="hk"><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Decrease or increase the order quantity (light tint in the list).</td></tr><tr><td class="hk"><kbd>D</kbd></td><td>Opens the datasheet, if the part has one.</td></tr><tr><td class="hk"><kbd>+</kbd></td><td>Adds a new part (opens the edit window empty).</td></tr></table></div>
+      <div class="help-card"><h3>Filters and views (Parts page)</h3><table><tr><td class="hk"><kbd>L</kbd></td><td>Shows only parts with low stock, press again for all parts.</td></tr><tr><td class="hk"><kbd>A</kbd></td><td>Shows the archived parts, press again to return.</td></tr><tr><td class="hk"><kbd>T</kbd> <kbd>S</kbd></td><td>Select the type or size filter; change it with the arrow keys, then <kbd>Tab</kbd> or <kbd>Esc</kbd> returns to the search field.</td></tr><tr><td class="hk">Pages</td><td>Page up and Page down switch the table pages.</td></tr></table></div>
+      <div class="help-card"><h3>Edit window</h3><table><tr><td class="hk"><kbd>Esc</kbd></td><td>Closes the window. If something was changed, you are asked to save, discard or go back.</td></tr><tr><td class="hk">Click on another part</td><td>Switches the window to that part, with the same question when there are unsaved changes.</td></tr><tr><td class="hk"><kbd>Enter</kbd> in quantity</td><td>Saves the part.</td></tr><tr><td class="hk"><kbd>Tab</kbd></td><td>From the quantity to cancel, save part and save &amp; mark label; further Tab then runs through all fields from the top. <kbd>Shift</kbd>+<kbd>Tab</kbd> goes back.</td></tr><tr><td class="hk">&minus; / + buttons</td><td>Change the quantity in steps of one. In quantity, low stock alert and order quantity the left and right arrow keys (and up and down) do the same.</td></tr><tr><td class="hk">After closing</td><td>The cursor returns to the part in the list.</td></tr></table></div>
+      <div class="help-card"><h3>Menu on the left</h3><table><tr><td class="hk"><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Move between the pages.</td></tr><tr><td class="hk"><kbd>Enter</kbd></td><td>Opens the page; on Parts the cursor goes to the search field.</td></tr><tr><td class="hk"><kbd>?</kbd></td><td>Opens this help page from anywhere outside a text field.</td></tr><tr><td class="hk">Status (bottom left)</td><td>Printer connection, DigiKey API and the database name with the number of parts and the last save.</td></tr></table></div>
+      <div class="help-card"><h3>Scanner (2D / barcode)</h3><table><tr><td class="hk">Own label (R-0001)</td><td>Opens the part, quantity selected, ready to correct the stock.</td></tr><tr><td class="hk">DigiKey or TME label</td><td>Fills the part number, DigiKey number and quantity; an existing part is recognised and offered for a stock update.</td></tr><tr><td class="hk">Anywhere</td><td>The scanner can be used from any text field of the Parts page.</td></tr><tr><td class="hk">Part numbers</td><td>Own numbers are R-0001, C-0001 and so on, assigned on first saving, never reused. A new type gets a new number.</td></tr></table></div>
+      <div class="help-card"><h3>Colours and order</h3><table><tr><td class="hk">Yellow tint</td><td>The part is marked for label printing.</td></tr><tr><td class="hk">Light tint</td><td>The part has an order quantity.</td></tr><tr><td class="hk">Order page</td><td>The button <b>Check DigiKey data</b> completes missing DigiKey part numbers and descriptions, so the DigiKey basket can be filled directly.</td></tr><tr><td class="hk">Themes</td><td>Charcoal, light and classic blue can be selected in Settings.</td></tr></table></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-settings" style="display:none">
+    <h1 class="page-title">Settings</h1>
+    <p class="page-desc">DigiKey access and appearance.</p>
+  <!-- Settings panel -->
+  <div class="panel open page-block" id="settings-panel">
+    <h2>settings — digikey API credentials</h2>
+    <div class="settings-grid">
+      <div class="form-group">
+        <label>digikey client ID</label>
+        <input type="text" id="s-client-id" class="finput" placeholder="your DigiKey client ID">
+      </div>
+      <div class="form-group">
+        <label>digikey client secret</label>
+        <input type="password" id="s-client-secret" class="finput" placeholder="your DigiKey client secret">
+      </div>
+      <div class="settings-note">
+        Credentials are stored only in your local JSON file and sent only to <strong>api.digikey.com</strong>.
+        Get your Client ID and Secret from the DigiKey API portal at <strong>developer.digikey.com</strong> — create an app and select the <strong>Product Information v4</strong> product.
+        Save your JSON file after entering credentials to persist them.
+      </div>
+    </div>
+    <div class="form-actions">
+      <span id="cred-status" class="lookup-status" style="margin-right:auto"></span>
+      <button class="btn btn-neutral" onclick="showPage('parts')">close</button>
+      <button class="btn btn-purple" onclick="testConnection()">⬡ test connection</button>
+      <button class="btn btn-green" onclick="saveCredentials()">✔ save credentials</button>
+    </div>
+  </div>
+
+  <div class="panel open page-block" id="theme-panel">
+    <h2>appearance</h2>
+    <div class="form-group" style="max-width:320px">
+      <label>theme</label>
+      <select id="s-theme" class="finput" onchange="setTheme(this.value)">
+        <option value="charcoal">Charcoal (dark)</option>
+        <option value="light">Light</option>
+        <option value="classic">Classic blue (dark)</option>
+      </select>
+    </div>
+  </div>
+  </section>
+
+</main>
+</div>
+<input type="file" id="file-input" accept=".json" style="display:none" onchange="onFileLoad(event)">
+
+<script>
+let db = [];
+let settings = { dkClientId: '', dkClientSecret: '' };
+let dkToken = null;
+let dkTokenExpiry = 0;
+let editId = null;
+
+const MFR_LIST = [
+  'AVX','Bourns','Broadcom','Diodes Inc.','Infineon','ISSI','Kemet','Littelfuse',
+  'Microchip','Molex','Murata','Nexperia','NXP','ON Semi','Panasonic','Rohm',
+  'Samsung Electro-Mechanics','Semtech','STMicroelectronics','Taiyo Yuden','TDK',
+  'TE Connectivity','Texas Instruments','Vishay','Würth Elektronik','Yageo'
+];
+
+const DEMO = [
+  {id:1,type:'R',value:'10k',tol:'1%',size:'0603',pn:'RC0603FR-0710KL',mfr:'Yageo',qty:500,low:50,diel:'',volt:'',comp:'thick film',pwr:'100mW',ds:'',notes:'',chan:'',id_cont:'',vbr:'',io:''},
+  {id:2,type:'R',value:'100R',tol:'1%',size:'0603',pn:'RC0603FR-07100RL',mfr:'Yageo',qty:200,low:50,diel:'',volt:'',comp:'thick film',pwr:'100mW',ds:'',notes:'',chan:'',id_cont:'',vbr:'',io:''},
+  {id:3,type:'C',value:'100n',tol:'10%',size:'0603',pn:'GRM188R71H104KA93D',mfr:'Murata',qty:300,low:100,diel:'X7R',volt:'50V',ds:'',notes:'',chan:'',id_cont:'',vbr:'',io:''},
+  {id:4,type:'C',value:'10µ',tol:'20%',size:'0805',pn:'GRM21BR61A106KE18L',mfr:'Murata',qty:80,low:20,diel:'X5R',volt:'10V',ds:'',notes:'',chan:'',id_cont:'',vbr:'',io:''},
+  {id:5,type:'L',value:'10µH',tol:'10%',size:'0805',pn:'LQM21PN100NGRD',mfr:'Murata',qty:25,low:10,diel:'',volt:'',ds:'',notes:'',chan:'',id_cont:'',vbr:'',io:''},
+  {id:6,type:'D',value:'3.3V',tol:'5%',size:'SOT-23',pn:'BZX84C3V3',mfr:'Nexperia',qty:50,low:10,diel:'',volt:'',ds:'',notes:'Zener',chan:'',id_cont:'',vbr:'',io:'',dtype:'',vz:''},
+  {id:7,type:'Q',value:'N-MOS',tol:'',size:'SOT-23',pn:'BSS138',mfr:'Nexperia',qty:40,low:10,diel:'',volt:'',ds:'',notes:'60V 200mA',chan:'',id_cont:'',vbr:'',io:''},
+  {id:8,type:'R',value:'4k7',tol:'1%',size:'0402',pn:'RC0402FR-074K7L',mfr:'Yageo',qty:5,low:20,diel:'',volt:'',comp:'thick film',pwr:'63mW',ds:'',notes:'',chan:'',id_cont:'',vbr:'',io:''},
+];
+
+function persist() {
+  try {
+    localStorage.setItem('pib_db', JSON.stringify({ settings, parts: db }));
+    updateDbStatus();
+  } catch(e) { console.error('persist failed', e); }
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem('pib_db');
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data.parts && Array.isArray(data.parts)) {
+        db = data.parts;
+        if (data.settings) { settings = data.settings; dkToken = null; dkTokenExpiry = 0; }
+        return true;
+      }
+    }
+  } catch(e) { console.error('loadFromStorage failed', e); }
+  return false;
+}
+
+function updateDbStatus() {
+  const el = document.getElementById('db-status');
+  const now = new Date();
+  const ts = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  el.innerHTML = '<span style="color:var(--text2);font-size:11px">&#128190; '
+    + db.length + ' parts</span>'
+    + '<span style="color:var(--text3);font-size:10px;margin-left:6px">saved ' + ts + '</span>';
+}
+
+function init() {
+  const loaded = loadFromStorage();
+  if (settings.theme) { document.documentElement.setAttribute('data-theme', settings.theme); try { localStorage.setItem('pib_theme', settings.theme); } catch (e) {} }
+  if (!loaded) db = DEMO;
+  if (assignMissingNumbers() > 0) persist();
+  render();
+  updateDbStatus();
+  checkDigiKey();
+}
+function nextId() { return db.length ? Math.max(...db.map(p=>p.id))+1 : 1; }
+
+// ── Settings ─────────────────────────────────────────────
+var PAGE_NAMES = ['parts','database','labels','printer','order','settings','help'];
+var activePage = 'parts';
+function showPage(name) {
+  if (PAGE_NAMES.indexOf(name) < 0) name = 'parts';
+  activePage = name;
+  PAGE_NAMES.forEach(function (n) { var el = document.getElementById('page-' + n); if (el) el.style.display = (n === name) ? 'block' : 'none'; });
+  document.querySelectorAll('#nav .nav-item').forEach(function (b) {
+    var on = b.getAttribute('data-page') === name;
+    b.classList.toggle('sel', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  if (name === 'settings') {
+    document.getElementById('s-client-id').value = settings.dkClientId || '';
+    document.getElementById('s-client-secret').value = settings.dkClientSecret || '';
+    document.getElementById('cred-status').textContent = '';
+    document.getElementById('cred-status').className = 'lookup-status';
+    var ts = document.getElementById('s-theme'); if (ts) ts.value = currentTheme();
+  }
+  window.scrollTo({ top: 0 });
+  if (name === 'parts') setTimeout(function () { if (activePage === 'parts' && !formIsOpen()) focusSearch(false); }, 0);
+}
+function currentTheme() { return document.documentElement.getAttribute('data-theme') || 'charcoal'; }
+function setTheme(t) {
+  if (['charcoal', 'light', 'classic'].indexOf(t) < 0) t = 'charcoal';
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('pib_theme', t); } catch (e) {}
+  settings.theme = t; persist();
+}
+(function () {
+  var nav = document.getElementById('nav');
+  nav.addEventListener('keydown', function (e) {
+    var items = Array.prototype.slice.call(nav.querySelectorAll('.nav-item'));
+    var i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    var k = e.key, j = -1;
+    if (k === 'ArrowDown' || k === 'ArrowRight') j = (i + 1) % items.length;
+    else if (k === 'ArrowUp' || k === 'ArrowLeft') j = (i - 1 + items.length) % items.length;
+    else if (k === 'Home') j = 0;
+    else if (k === 'End') j = items.length - 1;
+    if (j >= 0) { e.preventDefault(); items.forEach(function (b) { b.tabIndex = -1; }); items[j].tabIndex = 0; items[j].focus(); }
+  });
+  nav.addEventListener('focusin', function (e) {
+    var items = nav.querySelectorAll('.nav-item');
+    for (var n = 0; n < items.length; n++) items[n].tabIndex = (items[n] === e.target) ? 0 : -1;
+  });
+})();
+function toggleSettings() { showPage('settings'); }
+function toggleSettings_old() {
+  const panel = document.getElementById('settings-panel');
+  if (panel.classList.toggle('open')) {
+    document.getElementById('s-client-id').value = settings.dkClientId || '';
+    document.getElementById('s-client-secret').value = settings.dkClientSecret || '';
+    document.getElementById('cred-status').textContent = '';
+    document.getElementById('cred-status').className = 'lookup-status';
+  }
+}
+function saveCredentials() {
+  settings.dkClientId     = document.getElementById('s-client-id').value.trim();
+  settings.dkClientSecret = document.getElementById('s-client-secret').value.trim();
+  dkToken = null; dkTokenExpiry = 0;
+  persist();
+  checkDigiKey();
+  const st = document.getElementById('cred-status');
+  st.textContent = '✔ saved — remember to save your JSON file to persist.';
+  st.className = 'lookup-status ok';
+}
+
+function dkStatus(state, msg) {
+  var d = document.getElementById('dk-dot'), t = document.getElementById('dk-status');
+  if (d) d.className = 'ss-dot' + (state === 'ok' ? ' ok' : state === 'bad' ? ' bad' : '');
+  if (t) t.textContent = msg;
+}
+function checkDigiKey() {
+  if (!settings.dkClientId || !settings.dkClientSecret) { dkStatus('idle', 'no credentials entered'); return Promise.resolve(false); }
+  dkStatus('idle', 'checking\u2026');
+  return getDKToken().then(function (t) { return !!t; });
+}
+async function getDKToken() {
+  if (dkToken && Date.now() < dkTokenExpiry) return dkToken;
+  if (!settings.dkClientId || !settings.dkClientSecret) { dkStatus('idle', 'no credentials entered'); return null; }
+  const encode = obj => Object.entries(obj).map(([k,v]) => encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
+  try {
+    const resp = await fetch('https://api.digikey.com/v1/oauth2/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: encode({ grant_type:'client_credentials', client_id: settings.dkClientId, client_secret: settings.dkClientSecret })
+    });
+    if (!resp.ok) { const t = await resp.text(); console.warn('DK token error', resp.status, t); dkStatus('bad', 'authentication failed (HTTP ' + resp.status + ')'); return null; }
+    const data = await resp.json();
+    if (!data.access_token) { dkStatus('bad', 'no token received'); return null; }
+    dkToken = data.access_token;
+    dkTokenExpiry = Date.now() + ((data.expires_in || 1800) - 60) * 1000;
+    dkStatus('ok', 'connected');
+    return dkToken;
+  } catch(e) { console.error('DK token exception', e); dkStatus('bad', 'api.digikey.com not reachable'); return null; }
+}
+
+async function testConnection() {
+  const id  = document.getElementById('s-client-id').value.trim();
+  const sec = document.getElementById('s-client-secret').value.trim();
+  const st  = document.getElementById('cred-status');
+  if (!id || !sec) { st.textContent = 'enter both client ID and secret first.'; st.className='lookup-status err'; return; }
+  const prev = { id: settings.dkClientId, sec: settings.dkClientSecret };
+  settings.dkClientId = id; settings.dkClientSecret = sec; dkToken = null; dkTokenExpiry = 0;
+  st.textContent = 'obtaining token…'; st.className = 'lookup-status';
+  const token = await getDKToken();
+  if (token) {
+    st.textContent = '✔ connection successful — DigiKey token obtained.'; st.className = 'lookup-status ok';
+  } else {
+    st.textContent = '✘ authentication failed — check credentials.'; st.className = 'lookup-status err';
+    settings.dkClientId = prev.id; settings.dkClientSecret = prev.sec; dkToken = null; dkTokenExpiry = 0;
+    checkDigiKey();
+  }
+}
+
+// ── File I/O ─────────────────────────────────────────────
+function exportJSON() {
+  const blob = new Blob([JSON.stringify({ settings, parts: db }, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pib_database.json'; a.click();
+}
+
+function makeBackup() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const stamp = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())
+               +'_'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds());
+  const fname = 'pib_backup_' + stamp + '.json';
+  const blob = new Blob([JSON.stringify({ settings, parts: db }, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+}
+
+function loadBackup() {
+  if (!confirm('Restoring a backup will overwrite the current database. Are you sure?')) return;
+  document.getElementById('file-input').click();
+}
+
+function onFileLoad(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.parts && Array.isArray(data.parts)) {
+        db = data.parts;
+        if (data.settings) { settings = data.settings; dkToken = null; dkTokenExpiry = 0; }
+      } else if (Array.isArray(data)) {
+        db = data;
+      } else { alert('Invalid file format.'); return; }
+      assignMissingNumbers();
+      persist();
+      render();
+      const el = document.getElementById('db-status');
+      el.textContent = db.length + ' parts — restored from ' + file.name;
+      el.style.color = 'var(--green-lt)';
+    } catch(err) { alert('Could not parse JSON file: ' + err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+function exportCSV() {
+  const hdr = 'number,type,value,tolerance,size,dielectric,voltage,fuse_type,fuse_voltage,breaking_cap,response,inductor_type,rated_current,impedance,dcr,composition,power,temp_coeff,channel,id_cont,diode_type,led_colour,vbr,vz,io,part_number,digikey_pn,part_description,manufacturer,datasheet,qty,low_stock,order_qty,notes,archived';
+  const rows = db.map(p=>[p.num||'',p.type,p.value,p.tol,p.size,p.diel||'',p.volt||'',p.ftype||'',p.fvolt||'',p.fbreak||'',p.fresp||'',p.ltype||'',p.lir||'',p.imp||'',p.ldcr||'',p.comp||'',p.pwr||'',p.tc||'',p.chan||'',p.id_cont||'',p.dtype||'',p.led_colour||'',p.vbr||'',p.vz||'',p.io||'',p.pn,p.dkpn||'',p.pdesc||'',p.mfr,p.ds||'',p.qty,p.low,p.oqty||0,p.notes,p.archived?'archived':'']
+    .map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(','));
+  const blob = new Blob([[hdr,...rows].join('\n')],{type:'text/csv'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='smd_parts.csv'; a.click();
+}
+
+// ── DigiKey lookup ───────────────────────────────────────
+async function lookupPart() {
+  const pn = document.getElementById("f-pn").value.trim();
+  const st = document.getElementById("lookup-status");
+  const setStatus = (msg, cls) => { st.textContent = msg; st.className = "lookup-status" + (cls ? " "+cls : ""); };
+
+  if (!pn) { setStatus("enter a part number first.", "err"); return; }
+  if (!settings.dkClientId || !settings.dkClientSecret) { setStatus("no credentials — open ⚙ settings first.", "err"); return; }
+
+  setStatus("authenticating with DigiKey…");
+  document.getElementById("lookup-btn").disabled = true;
+
+  const token = await getDKToken();
+  if (!token) {
+    setStatus("authentication failed — check credentials in ⚙ settings.", "err");
+    document.getElementById("lookup-btn").disabled = false; return;
+  }
+
+  setStatus("looking up part…");
+  try {
+    const resp = await fetch(
+      "https://api.digikey.com/products/v4/search/" + encodeURIComponent(pn) + "/productdetails",
+      {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "X-DIGIKEY-Client-Id": settings.dkClientId,
+          "X-DIGIKEY-Locale-Site": "DE",
+          "X-DIGIKEY-Locale-Language": "en",
+          "X-DIGIKEY-Locale-Currency": "EUR",
+          "Accept": "application/json"
+        }
+      }
+    );
+
+    if (!resp.ok) {
+      const errText = await resp.text();
+      setStatus("API error " + resp.status + ": " + errText.substring(0, 120), "err");
+      document.getElementById("lookup-btn").disabled = false; return;
+    }
+
+    const json = await resp.json();
+    const product = json.Product;
+    if (!product) {
+      setStatus("no product found for this part number.", "err");
+      document.getElementById("lookup-btn").disabled = false; return;
+    }
+
+    const ldesc = (product.Description?.ProductDescription || "").toLowerCase();
+    const catName = (product.Category?.Name || "").toLowerCase();
+
+    // ── Reset type so detection starts clean ─────────────
+    document.getElementById("f-type").value = "";
+
+    // ── Manufacturer ──────────────────────────────────────
+    if (product.Manufacturer?.Name) document.getElementById("f-mfr").value = product.Manufacturer.Name;
+
+    // ── Specs — DigiKey returns full parameter list ───────
+    const params = product.Parameters || [];
+    const param = (...keys) => {
+      for (const k of keys) {
+        const p = params.find(p => p.ParameterText && p.ParameterText.toLowerCase().includes(k.toLowerCase()));
+        if (p && p.ValueText) return p.ValueText;
+      }
+      return null;
+    };
+
+    // ── Detect component family first, then set value ────
+    const isFerriteBead = ldesc.includes("ferrite bead") || ldesc.includes("ferrite chip");
+
+    if (isFerriteBead) {
+      // ── Ferrite bead — value = impedance@frequency ──────
+      document.getElementById("f-ltype").value = "ferrite bead";
+      document.getElementById("l-fields").classList.add("visible");
+      document.getElementById("f-type").value = "L";
+      document.getElementById("ferrite-imp-group").style.display = "block";
+      document.getElementById("ferrite-dcr-group").style.display = "block";
+      const imp  = param("impedance @ frequency", "impedance @ 100mhz", "impedance");
+      const ldcr = param("dc resistance (dcr) (max)", "dc resistance (dcr)", "resistance (dcr)", "dcr");
+      const lir_f = param("current rating (max)", "current rating");
+      document.getElementById("f-value").value = imp || "";
+      if (imp)   document.getElementById("f-imp").value  = imp;
+      if (ldcr)  document.getElementById("f-ldcr").value = ldcr;
+      if (lir_f) document.getElementById("f-lir").value  = lir_f;
+    } else {
+      // ── Generic value extraction for all other types ────
+      // Use exact-start matching for resistance to avoid matching "DC Resistance (DCR)"
+      const paramExact = key => {
+        const p = params.find(p => p.ParameterText && p.ParameterText.toLowerCase() === key.toLowerCase());
+        return p ? p.ValueText : null;
+      };
+      const resistance  = paramExact("resistance");
+      const capacitance = param("capacitance");
+      const inductance  = param("inductance");
+      const voltage_val = param("voltage - supply", "voltage - collector emitter breakdown", "voltage - drain to source breakdown");
+
+      // Check for inductor/choke before setting value — inductance wins over resistance
+      const isInductor = ldesc.includes("inductor") || ldesc.includes("inductors") || ldesc.includes("choke") || catName.includes("inductor") || catName.includes("choke");
+
+      if      (isInductor && inductance) document.getElementById("f-value").value = inductance;
+      else if (inductance)  document.getElementById("f-value").value = inductance;
+      else if (capacitance) document.getElementById("f-value").value = capacitance;
+      else if (resistance)  document.getElementById("f-value").value = resistance;
+      else if (voltage_val) document.getElementById("f-value").value = voltage_val;
+
+      // Detect fuse
+      // Word-boundary fuse detection — avoid matching "diffused", "infused" etc.
+      const isLedPart = ldesc.includes("led") || ldesc.includes("light emitting") || catName.includes("led") || catName.includes("optoelectronic") || catName.includes("optical");
+      const isFuse = !isLedPart && (/\bfuse\b/.test(ldesc) || /\bfuse\b/.test(catName));
+      if (isFuse) {
+        document.getElementById("f-fields").classList.add("visible");
+        document.getElementById("f-type").value = "F";
+        const fvolt = param("voltage rating (max)", "voltage - rated", "voltage rating");
+        if (fvolt) document.getElementById("f-fvolt").value = fvolt;
+        const fbreak = param("current - breaking capacity", "breaking capacity", "interrupt rating");
+        if (fbreak) document.getElementById("f-fbreak").value = fbreak;
+        const ftypeMap = [["fast acting","fast acting"],["slow blow","slow blow"],["slow-blow","slow blow"],
+          ["time delay","time delay"],["very fast","very fast acting"],["resettable","resettable PTC"],["ptc","resettable PTC"]];
+        for (const [k,v] of ftypeMap) { if (ldesc.includes(k)) { document.getElementById("f-ftype").value=v; break; } }
+      }
+
+      if (isInductor) {
+        document.getElementById("l-fields").classList.add("visible");
+        document.getElementById("f-type").value = "L";
+        const lir = param("current rating (amps)", "current rating (max)", "current rating", "current - saturation (isat)", "saturation current");
+        if (lir) document.getElementById("f-lir").value = lir;
+      }
+    }
+
+    // ── Tolerance ─────────────────────────────────────────
+    const tol = param("tolerance");
+    if (tol) document.getElementById("f-tol").value = tol;
+
+    // ── Package ───────────────────────────────────────────
+    const pkg = product.PackageType?.Name || param("package / case", "supplier device package");
+    if (pkg) {
+      document.getElementById("f-size").value = pkg;
+    }
+
+    // ── Capacitor detection — from dielectric param OR description/category ─
+    const isCapacitor = catName.includes("capacitor") || ldesc.includes("cap ") || ldesc.startsWith("cap")
+      || ldesc.includes("capacitor") || ldesc.includes("tant") || ldesc.includes("electrolytic");
+    const diel = param("dielectric material", "temperature coefficient");
+    const dielMap = [["c0g","C0G / NP0"],["np0","C0G / NP0"],["x5r","X5R"],["x6s","X6S"],["x7r","X7R"],["x7s","X7S"],
+      ["x8r","X8R"],["y5v","Y5V"],["z5u","Z5U"],["electrolytic","electrolytic"],
+      ["tantalum","tantalum"],["film","film"]];
+    if (isCapacitor) {
+      document.getElementById("cap-fields").classList.add("visible");
+      document.getElementById("f-type").value = "C";
+      // Try dielectric from param first
+      const dielEl = document.getElementById("f-diel");
+      if (diel) {
+        const found = dielMap.find(([k]) => diel.toLowerCase().includes(k));
+        if (found) dielEl.value = found[1];
+      }
+      // Also infer dielectric from description
+      if (!dielEl.value) {
+        const dielDescMap = [["c0g","C0G / NP0"],["np0","C0G / NP0"],["x5r","X5R"],["x6s","X6S"],
+          ["x7r","X7R"],["x7s","X7S"],["x8r","X8R"],["y5v","Y5V"],["z5u","Z5U"],
+          ["tant","tantalum"],["tantalum","tantalum"],["electrolytic","electrolytic"],["film","film"]];
+        const found = dielDescMap.find(([k]) => ldesc.includes(k));
+        if (found) dielEl.value = found[1];
+      }
+    }
+    const volt = param("voltage rating", "voltage - rated");
+    if (volt) document.getElementById("f-volt").value = volt;
+
+    // ── IC detection — before resistor fallback ──────────
+    const isIC = ldesc.startsWith("ic ") || ldesc.startsWith("ic,") || ldesc.startsWith("ic-")
+      || /^ic/.test(ldesc)
+      || ldesc.includes(" ic ") || ldesc.includes(",ic,")
+      || catName.includes("integrated circuit") || catName.includes("amplifier")
+      || catName.includes("op amp") || catName.includes("opamp")
+      || catName.includes("microcontroller") || catName.includes("processor")
+      || catName.includes("interface") || catName.includes("logic")
+      || catName.includes("power management") || catName.includes("voltage regulator")
+      || catName.includes("driver") || catName.includes("converter")
+      || catName.includes("clock") || catName.includes("memory");
+    if (isIC && document.getElementById("f-type").value === "") {
+      document.getElementById("f-type").value = "IC";
+      // Value = manufacturer part number for ICs
+      const icMpn = product.ManufacturerProductNumber || pn;
+      document.getElementById("f-value").value = icMpn;
+    }
+
+    // ── Resistor fields — only if type not already set ───
+    const comp = param("composition", "resistor type", "film type");
+    const currentType = document.getElementById("f-type").value;
+    if (comp && currentType === "") {
+      const compEl = document.getElementById("f-comp");
+      const compMap = [["thick film","thick film"],["thin film","thin film"],["metal film","metal film"],
+        ["metal oxide","metal oxide film"],["wirewound","wirewound"],["foil","foil"],
+        ["carbon film","carbon film"],["carbon comp","carbon composition"]];
+      const found = compMap.find(([k]) => comp.toLowerCase().includes(k));
+      if (found) compEl.value = found[1];
+      document.getElementById("res-fields").classList.add("visible");
+      document.getElementById("f-type").value = "R";
+    }
+    const pwr = param("power (watts)", "wattage", "power rating");
+    if (pwr) document.getElementById("f-pwr").value = pwr;
+    const tc = param("temperature coefficient", "tempco", "temp coeff");
+    if (tc) document.getElementById("f-tc").value = tc;
+
+    // ── Transistor fields ─────────────────────────────────
+    const isTransistor = ldesc.includes("mosfet") || ldesc.includes("transistor") || ldesc.includes("jfet")
+      || ldesc.includes("igbt") || catName.includes("transistor") || catName.includes("mosfet");
+    const chan = param("fet type", "transistor type", "dc current gain");
+    if (chan || isTransistor) {
+      const chanEl = document.getElementById("f-chan");
+      let chanVal = chan || "";
+      if      (chanVal.toLowerCase().includes("n-channel") || ldesc.includes("n-ch") || ldesc.includes("n-channel")) chanVal = "N-MOS";
+      else if (chanVal.toLowerCase().includes("p-channel") || ldesc.includes("p-ch") || ldesc.includes("p-channel")) chanVal = "P-MOS";
+      else if (chanVal.toLowerCase().includes("npn") || ldesc.includes("npn")) chanVal = "NPN";
+      else if (chanVal.toLowerCase().includes("pnp") || ldesc.includes("pnp")) chanVal = "PNP";
+      // Try to detect N/P MOS from description number of channels
+      if (!chanVal && ldesc.includes("mosfet")) {
+        if (ldesc.includes("2n-ch") || ldesc.includes("n-ch")) chanVal = "N-MOS";
+        else if (ldesc.includes("2p-ch") || ldesc.includes("p-ch")) chanVal = "P-MOS";
+        else chanVal = "N-MOS"; // default for unlabelled MOSFET
+      }
+      if (chanVal) chanEl.value = chanVal;
+      if (chanVal) document.getElementById("f-value").value = chanVal;
+      document.getElementById("q-fields").classList.add("visible");
+      document.getElementById("f-type").value = "Q";
+    }
+    const id_cont = param("current - continuous drain (id)", "collector current", "drain current");
+    if (id_cont) document.getElementById("f-id").value = id_cont;
+
+    // ── Diode fields — only if no transistor detected ────────
+    if (!chan) {
+      // Detect diode from category or description keywords — before checking params
+      const isDiode = catName.includes("diode") || catName.includes("optoelectronic") || catName.includes("optical")
+        || ldesc.includes("diode") || ldesc.includes("rectifier") || ldesc.includes("led")
+        || ldesc.includes("light emitting") || ldesc.includes("zener") || ldesc.includes("tvs") || ldesc.includes("schottky");
+      const vbr = param("voltage - reverse standoff (typ)", "voltage - reverse standoff", "voltage - reverse");
+      if (vbr || isDiode) {
+        if (vbr) document.getElementById("f-vbr").value = vbr;
+        document.getElementById("d-fields").classList.add("visible");
+        document.getElementById("f-type").value = "D";
+      }
+      const vz = param("voltage - zener (nom)", "voltage - breakdown", "voltage - zener");
+      if (vz) document.getElementById("f-vz").value = vz;
+      const io = param("current - average rectified (io)", "current - forward (if) (max)");
+      if (io) document.getElementById("f-io").value = io;
+      // Diode technology — infer from description
+      const ddesc = (product.Description?.ProductDescription || "").toLowerCase();
+      const dtypeEl = document.getElementById("f-dtype");
+      if      (ddesc.includes("schottky tvs"))                    dtypeEl.value = "Schottky TVS";
+      else if (ddesc.includes("schottky"))                        dtypeEl.value = "Schottky";
+      else if (ddesc.includes("tvs") && ddesc.includes("bi"))     dtypeEl.value = "TVS — bidirectional";
+      else if (ddesc.includes("tvs"))                             dtypeEl.value = "TVS — unidirectional";
+      else if (ddesc.includes("zener"))                           dtypeEl.value = "Zener";
+      else if (ddesc.includes("ultra-fast") || ddesc.includes("ultrafast")) dtypeEl.value = "ultra-fast recovery";
+      else if (ddesc.includes("fast recovery"))                   dtypeEl.value = "fast recovery";
+      else if (ddesc.includes("switching"))                       dtypeEl.value = "switching";
+      else if (ddesc.includes("rectifier"))                       dtypeEl.value = "rectifier";
+    else if (ddesc.includes("led") || ddesc.includes("light emitting")) dtypeEl.value = "LED";
+    // LED colour from description
+    if (dtypeEl.value === "LED") {
+      document.getElementById("led-colour-group").style.display = "block";
+      const colourMap = [["red","red"],["orange","orange"],["amber","amber"],["yellow","yellow"],
+        ["green","green"],["blue","blue"],["white","white"],["warm white","warm white"],
+        ["uv","UV"],["ir","IR"],["rgb","RGB"]];
+      const colourEl = document.getElementById("f-led-colour");
+      for (const [needle, val] of colourMap) {
+        if (ddesc.includes(needle)) { colourEl.value = val; break; }
+      }
+    }
+      // Value field = technology for diodes — always overwrite (clear capacitance etc set earlier)
+      if (dtypeEl.value) {
+        document.getElementById("f-value").value = dtypeEl.value;
+      } else if (isDiode) {
+        // No technology detected but is a diode — clear any capacitance value
+        const curVal = document.getElementById("f-value").value;
+        if (curVal && (curVal.includes("pF") || curVal.includes("nF") || curVal.includes("µF"))) {
+          document.getElementById("f-value").value = "";
+        }
+      }
+    }
+
+    // ── Datasheet ─────────────────────────────────────────
+    const ds = product.PrimaryDatasheet
+      || product.DatasheetUrl
+      || product.PdfUrl
+      || (product.MediaLinks || []).find(m => m.MediaType && m.MediaType.toLowerCase().includes("data"))?.Url
+      || (product.Documents || []).find(d => d.Type && d.Type.toLowerCase().includes("data"))?.Url
+      || "";
+    if (ds && ds.trim()) document.getElementById("f-ds").value = ds.trim();
+
+    // If no type was detected, default to R
+    if (document.getElementById("f-type").value === "") document.getElementById("f-type").value = "R";
+
+    const mfrName = product.Manufacturer?.Name || "";
+    const mfrPn   = product.ManufacturerProductNumber || pn;
+    const desc    = product.Description?.ProductDescription || "";
+    // Fill DigiKey PN and description fields
+    // Extract DigiKey PN — prefer Cut Tape (MOQ=1), fallback to first variation
+    const vars = product.ProductVariations || [];
+    const cutTape = vars.find(v => v.MinimumOrderQuantity === 1 && v.DigiKeyProductNumber)
+                 || vars.find(v => v.PackageType?.Name?.toLowerCase().includes("cut"))
+                 || vars[0];
+    const dkPn = cutTape?.DigiKeyProductNumber || "";
+    if (dkPn) document.getElementById("f-dkpn").value = dkPn;
+    if (desc) document.getElementById("f-pdesc").value = desc;
+    setStatus("✔ found: " + mfrName + " " + mfrPn + " — " + desc.substring(0,60), "ok");
+    setTimeout(() => document.getElementById("f-qty").focus(), 50);
+
+  } catch(e) {
+    setStatus("network error: " + e.message, "err");
+  }
+  document.getElementById("lookup-btn").disabled = false;
+}
+// ── Clipboard ────────────────────────────────────────────
+function copyPN() {
+  const pn = document.getElementById('f-pn').value.trim();
+  if (!pn) return;
+  navigator.clipboard.writeText(pn).then(() => {
+    const btn = document.getElementById('copy-btn');
+    const orig = btn.innerHTML;
+    btn.textContent = '✔ copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 1400);
+  });
+}
+
+// ── Manufacturer dropdown ────────────────────────────────
+function getMfrList() {
+  return [...new Set([...MFR_LIST, ...db.map(p=>p.mfr).filter(Boolean)])].sort();
+}
+function filterMfr() {
+  const q = document.getElementById('f-mfr').value.toLowerCase();
+  const matches = getMfrList().filter(m => !q || m.toLowerCase().includes(q));
+  const list = document.getElementById('mfr-list');
+  if (!matches.length) { list.classList.remove('open'); return; }
+  list.innerHTML = matches.map(m => `<div class="mfr-option" onmousedown="selectMfr('${m.replace(/'/g,"\\'")}')">${m}</div>`).join('');
+  list.classList.add('open');
+}
+function hideMfr() { setTimeout(() => document.getElementById('mfr-list').classList.remove('open'), 150); }
+function selectMfr(v) { document.getElementById('f-mfr').value = v; document.getElementById('mfr-list').classList.remove('open'); }
+function onTypeChange() {
+  const t = document.getElementById('f-type').value;
+  document.getElementById('cap-fields').classList.toggle('visible', t === 'C');
+  document.getElementById('res-fields').classList.toggle('visible', t === 'R');
+  document.getElementById('f-fields').classList.toggle('visible', t === 'F');
+  document.getElementById('l-fields').classList.toggle('visible', t === 'L');
+  document.getElementById('q-fields').classList.toggle('visible', t === 'Q');
+  document.getElementById('d-fields').classList.toggle('visible', t === 'D');
+  if (t !== 'D') document.getElementById('led-colour-group').style.display = 'none';
+  if (t !== 'L') { document.getElementById('ferrite-imp-group').style.display='none'; document.getElementById('ferrite-dcr-group').style.display='none'; }
+  if (t !== 'F') { /* nothing extra to hide */ }
+}
+
+function onLtypeChange() {
+  const isFerrite = document.getElementById('f-ltype').value === 'ferrite bead';
+  document.getElementById('ferrite-imp-group').style.display = isFerrite ? 'block' : 'none';
+  document.getElementById('ferrite-dcr-group').style.display = isFerrite ? 'block' : 'none';
+  // For ferrite beads, clear value so user/lookup fills in impedance@freq
+  // (leave it alone if already filled)
+
+}
+
+function onDtypeChange() {
+  const isLed = document.getElementById('f-dtype').value === 'LED';
+  document.getElementById('led-colour-group').style.display = isLed ? 'block' : 'none';
+  if (!isLed) document.getElementById('f-led-colour').value = '';
+}
+
+// ── Render ───────────────────────────────────────────────
+let sortCol = null;
+let sortDir = 1;
+let currentPage = 0;
+const PAGE_SIZE = 18;
+let totalPages = 1;
+
+function sortBy(col) {
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = 1; }
+  // Update header classes
+  document.querySelectorAll('th.sortable').forEach(th => {
+    th.classList.remove('asc','desc');
+    if (th.getAttribute('onclick') === 'sortBy(\'' + col + '\')') {
+      th.classList.add(sortDir === 1 ? 'asc' : 'desc');
+    }
+  });
+  render();
+}
+
+function goPage(n) {
+  currentPage = Math.max(0, Math.min(n, totalPages-1));
+  render();
+}
+
+function parseValue(v) {
+  // Parse component values for smart sorting — handles DigiKey format and manual entry
+  // Resistors:  10 kOhms, 4.7 kOhms, 100 Ohms, 1 MOhms, 4k7, 10kΩ, 100R
+  // Capacitors: 100 nF, 10 µF, 47 pF, 1 uF, 100n, 10µ
+  // Inductors:  10 µH, 100 nH, 1 mH
+  if (!v) return 0;
+  const s = v.toString().trim();
+  const su = s.toUpperCase();
+
+  // ── DigiKey long-form: "10 kOhms", "100 nF", "4.7 µH" ──
+  const long = s.match(/^([0-9]*\.?[0-9]+)\s*(p|n|u|µ|μ|m|k|K|M|G)?\s*(ohms?|ohm|[ΩΩ]|F|H|V|A|W)/i);
+  if (long) {
+    let n = parseFloat(long[1]);
+    const pfx = (long[2] || '');
+    const unit = (long[3] || '').toLowerCase();
+    const isOhms = unit.startsWith('ohm') || unit === 'ω';
+    // For Ohms: m and M both mean Mega (milli-Ohm is not a practical component value)
+    if      (pfx === 'p' || pfx === 'P')                         n *= 1e-12;
+    else if (pfx === 'n' || pfx === 'N')                         n *= 1e-9;
+    else if (pfx === 'u' || pfx === 'µ' || pfx === 'μ')         n *= 1e-6;
+    else if ((pfx === 'm') && !isOhms)                           n *= 1e-3;
+    else if ((pfx === 'm' || pfx === 'M') && isOhms)             n *= 1e6;
+    else if (pfx === 'M' && !isOhms)                             n *= 1e6;
+    else if (pfx === 'k' || pfx === 'K')                         n *= 1e3;
+    else if (pfx === 'G')                                        n *= 1e9;
+    return n;
+  }
+
+  // ── EIA compact: 4k7, 0R1, 1M0, 100n, 10µ, 4.7k ────────
+  const compact = su.match(/^([0-9]*\.?[0-9]+)\s*([PNUΜMKRG])\s*([0-9]*)$/);
+  if (compact) {
+    let n = parseFloat(compact[1]);
+    const dec = compact[3] ? parseFloat('0.' + compact[3]) : 0;
+    const pfx = compact[2];
+    if      (pfx === 'P') n = (n + dec) * 1e-12;
+    else if (pfx === 'N') n = (n + dec) * 1e-9;
+    else if (pfx === 'U' || pfx === 'Μ') n = (n + dec) * 1e-6;
+    else if (pfx === 'M') n = (n + dec) * 1e-3;
+    else if (pfx === 'K') n = (n + dec) * 1e3;
+    else if (pfx === 'G') n = (n + dec) * 1e9;
+    else if (pfx === 'R') n = n + dec;   // R = Ohms
+    return n;
+  }
+
+  // ── Symbol suffix: 10kΩ, 100nF, 4.7µH ──────────────────
+  const sym = su.match(/^([0-9]*\.?[0-9]+)\s*([PNUΜMKG]?)\s*[ΩΩFHVA]/);
+  if (sym) {
+    let n = parseFloat(sym[1]);
+    const pfx = sym[2];
+    if      (pfx === 'P') n *= 1e-12;
+    else if (pfx === 'N') n *= 1e-9;
+    else if (pfx === 'U' || pfx === 'Μ') n *= 1e-6;
+    else if (pfx === 'M') n *= 1e-3;
+    else if (pfx === 'K') n *= 1e3;
+    else if (pfx === 'G') n *= 1e9;
+    return n;
+  }
+
+  // ── Plain number fallback ────────────────────────────────
+  const num = parseFloat(s);
+  if (!isNaN(num)) return num;
+  return s; // string sort for non-numeric values (N-MOS, Schottky etc.)
+}
+
+function capInfo(p) {
+  if (p.type !== 'C') return '—';
+  return [p.diel, p.volt].filter(Boolean).join(' / ') || '—';
+}
+
+function extraInfo(p) {
+  if (p.type === 'F') return [p.ftype||'', p.fvolt ? p.fvolt : ''].filter(Boolean).join(' / ') || '—';
+  if (p.type === 'L') {
+    if (p.ltype === 'ferrite bead') return ['ferrite bead', p.lir ? 'Ir: '+p.lir : ''].filter(Boolean).join(' / ') || '—';
+    return [p.lir ? 'Ir: '+p.lir : '', p.ltype || ''].filter(Boolean).join(' / ') || '—';
+  }
+  if (p.type === 'C') return [p.diel, p.volt].filter(Boolean).join(' / ') || '—';
+  if (p.type === 'R') return [p.comp, p.pwr].filter(Boolean).join(' / ') || '—';
+  if (p.type === 'Q') return p.id_cont ? 'Id: ' + p.id_cont : (p.chan || '—');
+  if (p.type === 'D') {
+    if (p.dtype === 'LED') return [p.led_colour || '', p.io ? 'If: '+p.io : ''].filter(Boolean).join(' / ') || '—';
+    return [p.io ? 'Io: '+p.io : '', p.vbr ? 'Vr: '+p.vbr : '', p.vz ? 'Vz: '+p.vz : ''].filter(Boolean).join(' / ') || '—';
+  }
+  return '—';
+}
+var lowOnly = false;
+function toggleLowFilter() {
+  lowOnly = !lowOnly; currentPage = 0; render();
+  var b = document.getElementById('low-card'); if (b) b.focus();
+}
+function render() {
+  const q  = document.getElementById('search').value.toLowerCase();
+  const ft = document.getElementById('filter-type').value;
+  const fs = document.getElementById('filter-size').value;
+  let rows = db.filter(p => {
+    if (ft && p.type !== ft) return false;
+    if (!!p.archived !== showArchived) return false;
+    if (lowOnly && !(p.low && p.qty <= p.low)) return false;
+    if (fs) {
+      const sz = (p.size || '').toLowerCase();
+      const fsl = fs.toLowerCase();
+      // Match if either side starts with the other (handles "0402 (1005 Metric)" vs "0402")
+      if (!sz.startsWith(fsl) && !fsl.startsWith(sz) && sz !== fsl) return false;
+    }
+    if (q && ![p.num||'',p.value,p.pn,p.mfr,p.type,p.size,p.diel||'',p.volt||'',p.notes].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (sortCol) {
+    rows = [...rows].sort((a,b) => {
+      let av = a[sortCol]||'', bv = b[sortCol]||'';
+      if (sortCol === 'value') { av = parseValue(av); bv = parseValue(bv); }
+      if (typeof av === 'number' && typeof bv === 'number') return (av-bv)*sortDir;
+      return av.toString().localeCompare(bv.toString()) * sortDir;
+    });
+  }
+  // ── Pagination ──────────────────────────────────────
+  totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if (currentPage >= totalPages) currentPage = totalPages - 1;
+  const pageRows = rows.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const pgBar = document.getElementById('pagination');
+  if (rows.length > PAGE_SIZE) {
+    pgBar.style.display = 'flex';
+    document.getElementById('pg-info').textContent =
+      'page ' + (currentPage+1) + ' of ' + totalPages + '  (' + rows.length + ' parts)';
+    document.getElementById('pg-first').disabled = currentPage === 0;
+    document.getElementById('pg-prev').disabled  = currentPage === 0;
+    document.getElementById('pg-next').disabled  = currentPage >= totalPages-1;
+    document.getElementById('pg-last').disabled  = currentPage >= totalPages-1;
+  } else {
+    pgBar.style.display = 'none';
+  }
+
+  document.getElementById('tbody').innerHTML = pageRows.map(p => `
+    <tr class="${p.labelMark ? 'lbl-marked' : p.oqty > 0 ? 'order-marked' : ''}" tabindex="0" data-id="${p.id}" title="double-click or press Enter to edit" onclick="rowClick(event,${p.id})" ondblclick="rowEdit(event,${p.id})" onkeydown="rowKey(event,${p.id})">
+      <td style="text-align:center;padding:0"><input type="checkbox" tabindex="-1" class="lbl-check" ${p.labelMark?'checked':''} onchange="toggleMark(${p.id},this.checked)" title="mark for label"></td>
+      <td style="white-space:nowrap;font-variant-numeric:tabular-nums">${p.num||'—'}</td>
+      <td title="${p.value}">${p.value}</td>
+      <td>${p.tol||'—'}</td>
+      <td>${p.size}</td>
+      <td title="${extraInfo(p)}">${extraInfo(p)}</td>
+      <td title="${p.pn||''}">${p.pn||'—'}</td>
+      <td title="${p.mfr||''}">${p.mfr||'—'}</td>
+      <td>${p.ds ? `<a class="ds-link" tabindex="-1" href="${p.ds}" target="_blank" title="open datasheet">PDF</a>` : '—'}</td>
+      <td class="${p.low&&p.qty<=p.low?'qty-low':'qty-ok'}">${p.qty}</td>
+      <td><div style="display:flex;gap:3px;align-items:center"><button class="btn btn-sm" style="background:var(--blue);color:#fff;border-color:var(--blue-lt);padding:0 8px" tabindex="-1" onclick="oqtyAdj(${p.id},-1,this)" title="decrease order quantity">−</button><input type="number" tabindex="-1" class="oqty-input" value="${p.oqty||0}" min="0" onchange="setOrderQty(${p.id},+this.value,this)" title="order qty"><button class="btn btn-sm" style="background:var(--blue);color:#fff;border-color:var(--blue-lt);padding:0 8px" tabindex="-1" onclick="oqtyAdj(${p.id},+1,this)" title="increase order quantity">+</button></div></td>
+    </tr>`).join('');
+  document.getElementById('empty').style.display = rows.length ? 'none' : 'block';
+  const act      = db.filter(p => !p.archived);
+  const archCount = db.length - act.length;
+  const total    = act.reduce((s,p) => s+p.qty, 0);
+  const lowCount = act.filter(p => p.low && p.qty <= p.low).length;
+  const types    = new Set(act.map(p=>p.type)).size;
+  const ab = document.getElementById('arch-btn');
+  if (ab) { ab.textContent = 'archived (' + archCount + ')'; ab.classList.toggle('on', showArchived); }
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="stat-label">parts</div><div class="stat-value">${act.length}</div></div>
+    <div class="stat"><div class="stat-label">total pcs</div><div class="stat-value">${total.toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-label">categories</div><div class="stat-value">${types}</div></div>
+    <button type="button" id="low-card" tabindex="-1" class="stat stat-btn${lowOnly?' on':''}" onclick="toggleLowFilter()" title="${lowOnly?'show all parts':'show only parts with low stock'}"><div class="stat-label">low stock${lowOnly?' \u2013 filter on':''}</div><div class="stat-value ${lowCount?'warn':'ok'}">${lowCount}</div></button>`;
+  updateMarkedCount();
+  updateOrderCount();
+  try { markEditingRow(); } catch (e) {}
+}
+
+// ── CRUD ─────────────────────────────────────────────────
+function toggleMark(id, val) {
+  const p = db.find(x=>x.id===id);
+  if (p) {
+    p.labelMark = val; persist(); updateMarkedCount();
+    var tr = document.querySelector('#tbody tr[data-id="' + id + '"]');
+    if (tr) { tr.classList.toggle('lbl-marked', !!val); tr.classList.toggle('order-marked', !val && p.oqty > 0); }
+  }
+}
+
+
+/* ===== Part numbers (R-0001) and Code 128 ===== */
+var NUM_RE = /^[A-Z]{1,2}-\d{4}$/;
+function numPrefix(t) { return String(t || 'X').toUpperCase().replace(/[^A-Z]/g, '') || 'X'; }
+function fmtNum(prefix, n) { return prefix + '-' + String(n).padStart(4, '0'); }
+function numCounters() {
+  if (!settings.numCounters || typeof settings.numCounters !== 'object') settings.numCounters = {};
+  return settings.numCounters;
+}
+function peekNum(type) {
+  var pre = numPrefix(type), c = numCounters(), mx = c[pre] || 0;
+  db.forEach(function (p) {
+    if (p.num && p.num.indexOf(pre + '-') === 0) {
+      var n = parseInt(p.num.slice(pre.length + 1), 10);
+      if (n > mx) mx = n;
+    }
+  });
+  return fmtNum(pre, mx + 1);
+}
+function takeNum(type) {
+  var num = peekNum(type);
+  numCounters()[numPrefix(type)] = parseInt(num.split('-')[1], 10);
+  return num;
+}
+function fixNumbers() {
+  var bad = db.filter(function (p) { return p.num && p.num.indexOf(numPrefix(p.type) + '-') !== 0; });
+  var miss = db.filter(function (p) { return !p.num; });
+  if (!bad.length && !miss.length) { scanToast('all part numbers match their types'); return; }
+  var lines = bad.slice(0, 12).map(function (p) { return p.num + '  (type ' + p.type + ', ' + (p.pn || p.value) + ')'; });
+  if (!confirm(bad.length + ' part(s) have a number that does not match their type:\n\n' + lines.join('\n') + (bad.length > 12 ? '\n...' : '') + '\n\nAssign new numbers to these? Printed labels would no longer match.')) return;
+  var log = [];
+  bad.sort(function (a, b) { return a.id - b.id; }).forEach(function (p) { var o = p.num; p.num = takeNum(p.type); log.push(o + ' \u2192 ' + p.num); });
+  assignMissingNumbers();
+  persist(); render();
+  scanToast(bad.length + ' number(s) corrected: ' + log.slice(0, 4).join(', ') + (log.length > 4 ? ' ...' : ''));
+}
+function assignMissingNumbers() {
+  var todo = db.filter(function (p) { return !p.num; }).sort(function (a, b) { return a.id - b.id; });
+  todo.forEach(function (p) { p.num = takeNum(p.type); });
+  return todo.length;
+}
+
+var C128 = ["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"];
+/* returns array of bar/space widths in modules, starting with a bar */
+function code128Widths(text) {
+  var vals = [104], sum = 104;
+  for (var i = 0; i < text.length; i++) {
+    var v = text.charCodeAt(i) - 32;
+    if (v < 0 || v > 95) v = 0;
+    vals.push(v); sum += v * (i + 1);
+  }
+  vals.push(sum % 103); vals.push(106);
+  var w = [];
+  vals.forEach(function (v) { C128[v].split('').forEach(function (d) { w.push(parseInt(d, 10)); }); });
+  return w;
+}
+function drawCode128(ctx, text, x, y, h, px, areaW) {
+  var w = code128Widths(text), total = 0;
+  w.forEach(function (m) { total += m; });
+  var cx = x + Math.round((areaW - total * px) / 2);
+  ctx.fillStyle = '#000';
+  w.forEach(function (m, i) {
+    if (i % 2 === 0) ctx.fillRect(cx, y, m * px, h);
+    cx += m * px;
+  });
+  return total * px;
+}
+/* ===== end numbers ===== */
+
+/* ===== Barcode scan (HID scanner) ===== */
+function parseEciaRecord(s) {
+  var out = {pn: '', dkpn: '', qty: 0, mfr: ''}, m;
+  var hasSep = /[\x1c\x1d\x1e\x04]/.test(s);
+  if (hasSep) {
+    var f = s.replace(/^\[\)>[\x1e]?(06|05|07)?/, '').split(/[\x1c\x1d\x1e\x04]+/);
+    f.forEach(function (x) {
+      var mm;
+      if ((mm = x.match(/^30P(.+)$/))) out.dkpn = mm[1];
+      else if ((mm = x.match(/^1P(.+)$/))) out.pn = mm[1];
+      else if ((mm = x.match(/^1V(.+)$/))) out.mfr = mm[1];
+      else if ((mm = x.match(/^P(.+)$/))) { if (!out.dkpn) out.dkpn = mm[1]; }
+      else if ((mm = x.match(/^Q(\d+)$/))) out.qty = parseInt(mm[1], 10);
+    });
+  } else {
+    m = s.match(/30P(.+?-ND)/); if (m) out.dkpn = m[1];
+    if (!out.dkpn) { m = s.match(/^\[\)>0?6?P(.+?-ND)/); if (m) out.dkpn = m[1]; }
+    m = s.match(/1P(.+?)30P/); if (m) out.pn = m[1];
+    if (!out.pn) { m = s.match(/1P(.+?)(?:K1K|Q\d)/); if (m) out.pn = m[1]; }
+    m = s.match(/-ND1V(.+?)(?:9D\d|4L[A-Z]{2}|12Z|$)/); if (m) out.mfr = m[1].replace(/\s*\(VA\)\s*$/, '');
+    m = s.match(/Q(\d+?)(?:11Z|12Z|13Z)/) || s.match(/4L[A-Z]{2}Q(\d+)/);
+    if (m) out.qty = parseInt(m[1], 10);
+  }
+  out.pn = out.pn.toUpperCase(); out.dkpn = out.dkpn.toUpperCase();
+  return out;
+}
+function parseScan(raw) {
+  var s = String(raw || '').replace(/[\r\n]+$/, '').trim();
+  if (!s) return null;
+  var out = {kind: 'text', pn: '', dkpn: '', qty: 0, src: ''};
+  var m;
+  // own label: R-0102
+  if (NUM_RE.test(s.toUpperCase())) { out.kind = 'num'; out.src = 'own'; out.num = s.toUpperCase(); return out; }
+  // order numbers only (e.g. DigiKey 1D barcodes)
+  if (/^\d{6,12}$/.test(s)) { out.kind = 'order'; out.src = 'order'; return out; }
+  // key:value text (TME QR)
+  if (/\bMPN:/i.test(s) || (/\bPN:/i.test(s) && /\bQTY:/i.test(s))) {
+    out.kind = 'part'; out.src = 'tme-text';
+    m = s.match(/\bMPN:\s*(\S+)/i); if (m) out.pn = m[1];
+    if (!out.pn) { m = s.match(/\bPN:\s*(\S+)/i); if (m) out.pn = m[1]; }
+    m = s.match(/\bQTY:\s*(\d+)/i); if (m) out.qty = parseInt(m[1], 10);
+    out.pn = out.pn.toUpperCase();
+    return out;
+  }
+  // ECIA / MH10.8.2 (DigiKey, Mouser ...) with or without GS/RS separators.
+  // The scanner may deliver several records back to back (multi-symbol labels): merge them.
+  if (s.indexOf('[)>') === 0) {
+    var recs = s.split(/(?=\[\)>)/).filter(function (x) { return x.length > 4; });
+    out.kind = 'part'; out.src = 'ecia';
+    recs.forEach(function (r) {
+      var o = parseEciaRecord(r);
+      if (!out.dkpn && o.dkpn) out.dkpn = o.dkpn;
+      if (!out.pn && o.pn) out.pn = o.pn;
+      if (!out.qty && o.qty) out.qty = o.qty;
+      if (!out.mfr && o.mfr) out.mfr = o.mfr;
+    });
+    if (!out.pn && !out.dkpn) out.kind = 'text';
+    out.records = recs.length;
+    return out;
+  }
+  // compact form (TME 2D): P<pn>1P<mpn>Q<qty>4L<coo>K<po>
+  m = s.match(/^P(.+?)1P(.+?)Q(\d+?)4L/);
+  if (m) {
+    out.kind = 'part'; out.src = 'tme-compact';
+    out.pn = m[2].toUpperCase(); out.qty = parseInt(m[3], 10);
+    return out;
+  }
+  // anything else: treat as a part number
+  out.kind = 'part'; out.src = 'plain'; out.pn = s.toUpperCase();
+  return out;
+}
+function looksLikeScan(v) {
+  if (NUM_RE.test(String(v).trim().toUpperCase()) && db.some(function (p) { return p.num === String(v).trim().toUpperCase(); })) return true;
+  return /^\[\)>/.test(v) || /\bMPN:/i.test(v) || /^P.+1P.+Q\d+4L/.test(v) || /^\d{6,12}$/.test(v) && false;
+}
+
+function scanToast(msg, bad) {
+  var t = document.getElementById('scan-toast');
+  if (!t) {
+    t = document.createElement('div'); t.id = 'scan-toast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;padding:9px 16px;border-radius:4px;font:13px Arial,sans-serif;color:#fff;border:1px solid #4a7898;max-width:80vw';
+    document.body.appendChild(t);
+  }
+  t.style.background = bad ? '#8a4040' : 'var(--accent)'; t.style.color = bad ? '#fff' : 'var(--on-accent)';
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(scanToast._h);
+  scanToast._h = setTimeout(function () { t.style.display = 'none'; }, 4500);
+}
+
+function scanFindExisting(sc) {
+  return db.find(function (p) {
+    return (sc.pn && (p.pn || '').toUpperCase() === sc.pn) ||
+           (sc.dkpn && (p.dkpn || '').toUpperCase() === sc.dkpn);
+  });
+}
+
+function scanDialog(p, sc) {
+  var old = document.getElementById('scan-overlay'); if (old) old.remove();
+  var ov = document.createElement('div');
+  ov.id = 'scan-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(10,25,40,0.6);z-index:9999;display:flex;align-items:center;justify-content:center';
+  var box = document.createElement('div');
+  box.style.cssText = 'background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:22px 26px;min-width:360px;text-align:center;color:var(--text);font-family:var(--font-ui)';
+  var msg = document.createElement('p');
+  msg.style.cssText = 'margin:0 0 14px 0;font-size:13px;line-height:1.5';
+  msg.textContent = (p.pn || p.dkpn) + (p.archived ? ' is archived (hidden from the list), stock ' : ' is already in the database (stock ') + (p.qty || 0) + (p.archived ? '.' : ').');
+  box.appendChild(msg);
+  function close() { ov.remove(); document.removeEventListener('keydown', onKey, true); }
+  function mk(text, bg, fn) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = text;
+    b.style.cssText = 'display:block;width:250px;margin:8px auto;padding:10px 0;font-size:12px;font-weight:600;border:none;border-radius:4px;cursor:pointer;color:' + (bg === 'var(--accent)' ? 'var(--on-accent)' : '#fff') + ';background:' + bg;
+    b.addEventListener('click', function () { close(); if (fn) fn(); });
+    box.appendChild(b); return b;
+  }
+  var first = null;
+  if (sc.qty > 0) {
+    first = mk((p.archived ? 'restore and add ' : 'add ') + sc.qty + ' to stock (' + (p.qty || 0) + ' → ' + ((p.qty || 0) + sc.qty) + ')', 'var(--accent)', function () {
+      p.archived = false; p.qty = (p.qty || 0) + sc.qty; persist(); render();
+      scanToast('stock updated: ' + (p.pn || p.dkpn) + ' now ' + p.qty);
+    });
+  }
+  var ed = mk('open for editing', 'var(--blue)', function () {
+    openEdit(p.id);
+    setFormBadge('existing part \u2013 stock ' + (p.qty || 0) + (sc.qty ? ', scanned quantity ' + sc.qty : ''), 'old');
+  });
+  mk('cancel', 'var(--blue-lt)', null);
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Tab') {
+      var bs = box.querySelectorAll('button');
+      var i = Array.prototype.indexOf.call(bs, document.activeElement);
+      e.preventDefault();
+      bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus();
+    }
+  }
+  document.addEventListener('keydown', onKey, true);
+  ov.appendChild(box); document.body.appendChild(ov);
+  (first || ed).focus();
+}
+
+async function handleScan(raw) {
+  var sc = parseScan(raw);
+  console.log('[scan]', JSON.stringify(raw), sc);
+  if (!sc) return;
+  if (sc.kind === 'order') {
+    scanToast('order number ' + String(raw).trim() + ' – contains no part data, scan the 2D code', true); return;
+  }
+  if (sc.kind === 'num') {
+    var own = db.find(function (p) { return p.num === sc.num; });
+    if (!own) { scanToast('number ' + sc.num + ' is not in the database', true); return; }
+    if (editId !== null || document.getElementById('form-panel').classList.contains('open')) closeForm();
+    openEdit(own.id);
+    setFormBadge((own.archived ? 'archived part ' : 'existing part ') + own.num + ' \u2013 stock ' + (own.qty || 0) + (own.archived ? ' \u2013 use "restore part" to show it in the list again' : ''), 'old');
+    setTimeout(function () { var q = document.getElementById('f-qty'); if (q) { q.focus(); q.select(); } }, 80);
+    return;
+  }
+  if (sc.kind !== 'part') { scanToast('scan not recognised', true); return; }
+  var ex = scanFindExisting(sc);
+  if (ex) { scanDialog(ex, sc); return; }
+  var panel = document.getElementById('form-panel');
+  if (!panel.classList.contains('open') || editId !== null) { if (editId !== null) closeForm(); openAdd(); }
+  else clearForm();
+  document.getElementById('f-pn').value = sc.pn || sc.dkpn;
+  if (sc.dkpn) document.getElementById('f-dkpn').value = sc.dkpn;
+  if (sc.qty) document.getElementById('f-qty').value = sc.qty;
+  scanToast('scanned ' + (sc.pn || sc.dkpn) + (sc.qty ? ' × ' + sc.qty : '') + ' – looking up…');
+  var haveCreds = settings.dkClientId && settings.dkClientSecret;
+  if (!haveCreds) return;
+  await lookupPart();
+  var st = document.getElementById('lookup-status');
+  if (st && /err/.test(st.className) && sc.dkpn && sc.pn !== sc.dkpn) {
+    document.getElementById('f-pn').value = sc.dkpn;
+    await lookupPart();
+    st = document.getElementById('lookup-status');
+    if (!/err/.test(st.className) && sc.pn) document.getElementById('f-pn').value = sc.pn;
+  }
+  if (sc.dkpn) document.getElementById('f-dkpn').value = sc.dkpn;
+  if (sc.qty) document.getElementById('f-qty').value = sc.qty;
+}
+
+/* part number field: Enter on scanned text -> scan handler, else normal lookup */
+function pnEnter(e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  var v = document.getElementById('f-pn').value;
+  if (looksLikeScan(v)) { handleScan(v); } else { lookupPart(); }
+}
+
+/* global listener: a scanner types very fast and ends with Enter. Recognised anywhere,
+   including inside input fields, where the typed characters are removed again. */
+(function () {
+  var buf = '', first = 0, last = 0, target = null, preValue = '';
+  document.addEventListener('keydown', function (e) {
+    if (document.getElementById('scan-overlay') || document.getElementById('pm-overlay')) return;
+    var tg = e.target, tag = tg && tg.tagName;
+    var isField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tg && tg.isContentEditable);
+    var now = Date.now();
+    if (e.key === 'Enter') {
+      var b = buf, t = target, pre = preValue;
+      var span = last - first, n = b.length;
+      var avg = n > 1 ? span / (n - 1) : 999;
+      buf = ''; target = null;
+      if (n >= 3) console.log('[scan] burst', n, 'chars, avg', Math.round(avg), 'ms/char');
+      var isScan = n >= 6 && now - last < 300 && (avg < 70 || looksLikeScan(b) || /^[A-Z]{1,2}-\d{4}$/.test(b));
+      if (isScan) {
+        e.preventDefault(); e.stopPropagation();
+        if (t && isField && t === tg) { try { t.value = pre; } catch (x) {} }
+        handleScan(b);
+      }
+      return;
+    }
+    if (e.key.length !== 1 || e.altKey || e.metaKey) return;
+    if (e.ctrlKey) { last = now; return; }
+    if (now - last > 200 || !buf) { buf = ''; first = now; target = isField ? tg : null; preValue = isField ? (tg.value || '') : ''; }
+    last = now;
+    buf += e.key;
+  }, true);
+})();
+/* ===== end scan ===== */
+
+/* ===== Niimbot M2-H (Web Bluetooth) ===== */
+var NB_MODEL = {label:"Niimbot M2-H", id:4608, dpi:300, protocol:"v4", task:"b1", density:3, label_type:1, speed:1, name_prefixes:["M2"]};
+var NB_SIZE  = {w_px:472, h_px:236, offset_y_px:0, dpi:300};
+var NB_SRC = ['niimbot.js',
+  'https://cdn.jsdelivr.net/npm/niimbot-web-bluetooth@2.6.0/src/niimbot.js',
+  'https://cdn.jsdelivr.net/npm/niimbot-web-bluetooth/src/niimbot.js',
+  'https://unpkg.com/niimbot-web-bluetooth/src/niimbot.js'];
+var nbLoading = null, nbConnected = false;
+
+function nbLog(msg) {
+  var t = new Date().toLocaleTimeString() + '  ' + msg;
+  console.log('[M2-H] ' + msg);
+  var el = document.getElementById('nb-log');
+  if (el) { el.textContent += t + '\n'; el.scrollTop = el.scrollHeight; }
+}
+function nbStatus(msg, bad) {
+  var el = document.getElementById('nb-status');
+  if (el) { el.textContent = msg; el.style.color = bad ? '#e07070' : ''; }
+  var dot = document.getElementById('nb-dot');
+  if (dot) dot.className = 'ss-dot' + (bad ? ' bad' : (nbConnected ? ' ok' : ''));
+  nbLog(msg);
+}
+function nbToggleLog() {
+  var el = document.getElementById('nb-log');
+  el.style.display = (getComputedStyle(el).display === 'none') ? 'block' : 'none';
+}
+
+function nbLoadDriver() {
+  if (window.Niimbot) return Promise.resolve();
+  if (nbLoading) return nbLoading;
+  nbLoading = new Promise(function(resolve, reject) {
+    var i = 0;
+    function next() {
+      if (window.Niimbot) { resolve(); return; }
+      if (i >= NB_SRC.length) { nbLoading = null; reject(new Error('driver could not be loaded from any source')); return; }
+      var src = NB_SRC[i++];
+      nbLog('loading driver: ' + src);
+      var el = document.createElement('script');
+      el.src = src;
+      el.onload = function() { if (window.Niimbot) { nbLog('driver loaded'); resolve(); } else next(); };
+      el.onerror = function() { nbLog('failed: ' + src); next(); };
+      document.head.appendChild(el);
+    }
+    next();
+  });
+  return nbLoading;
+}
+
+function nbCheckBrowser() {
+  if (!navigator.bluetooth) {
+    var why = 'protocol=' + location.protocol + ', secureContext=' + window.isSecureContext + ', UA=' + navigator.userAgent;
+    nbLog('navigator.bluetooth missing: ' + why);
+    var hint = (location.protocol === 'file:')
+      ? 'The page was opened from disk (file://). Chrome does not expose Web Bluetooth there. Serve it from localhost instead: run "python -m http.server 8000" in the folder containing the file, then open http://localhost:8000/smd_inventory.html'
+      : 'This browser does not provide Web Bluetooth. Use Chrome or Edge.';
+    nbStatus('Web Bluetooth unavailable (' + location.protocol + ')', true);
+    alert(hint);
+    return false;
+  }
+  return true;
+}
+
+function nbConnect() {
+  if (!nbCheckBrowser()) return Promise.resolve(false);
+  nbStatus('loading driver...');
+  return nbLoadDriver().then(function() {
+    try { window.Niimbot.DEBUG = true; } catch (e) {}
+    nbStatus('select the printer in the browser dialog...');
+    return window.Niimbot.connect(NB_MODEL);
+  }).then(function() {
+    nbConnected = true;
+    nbStatus('connected: ' + NB_MODEL.label);
+    var b = document.getElementById('nb-connect-btn');
+    if (b) b.innerHTML = '<span class="nav-ico">&#9989;</span>printer connected';
+    return true;
+  }).catch(function(e) {
+    nbConnected = false;
+    nbStatus('connect failed: ' + (e && e.message ? e.message : e), true);
+    return false;
+  });
+}
+
+/* shrink text until it fits width; optional wrap up to maxLines */
+function nbFit(ctx, text, maxW, maxH, startPx, minPx, maxLines) {
+  text = String(text || '');
+  for (var px = startPx; px >= minPx; px -= 2) {
+    ctx.font = 'bold ' + px + 'px Arial, Helvetica, sans-serif';
+    var lines = nbWrap(ctx, text, maxW, maxLines);
+    if (lines && lines.length * px * 1.1 <= maxH) return {px: px, lines: lines};
+  }
+  ctx.font = 'bold ' + minPx + 'px Arial, Helvetica, sans-serif';
+  var l = nbWrap(ctx, text, maxW, maxLines, true);
+  return {px: minPx, lines: l};
+}
+function nbWrap(ctx, text, maxW, maxLines, ellipsis) {
+  if (ctx.measureText(text).width <= maxW) return [text];
+  if (maxLines < 2) {
+    if (!ellipsis) return null;
+    while (text.length > 1 && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+    return [text + '…'];
+  }
+  var words = text.split(/\s+/), lines = [], cur = '';
+  for (var i = 0; i < words.length; i++) {
+    var t = cur ? cur + ' ' + words[i] : words[i];
+    if (ctx.measureText(t).width <= maxW || !cur) { cur = t; }
+    else { lines.push(cur); cur = words[i]; }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) {
+    if (!ellipsis) return null;
+    var last = lines.slice(maxLines - 1).join(' ');
+    while (last.length > 1 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+    lines = lines.slice(0, maxLines - 1); lines.push(last + '…');
+  }
+  for (var j = 0; j < lines.length; j++) if (ctx.measureText(lines[j]).width > maxW) { if (!ellipsis) return null; }
+  return lines;
+}
+
+var NB_BAR_PX = 2;
+var NB_CORNER_PX = 16;
+function nbRoundPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function nbRenderLabel(part) {
+  var W = NB_SIZE.w_px, H = NB_SIZE.h_px;
+  var c = document.createElement('canvas'); c.width = W; c.height = H;
+  var ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  var pn = part.dkpn || part.pn || '-';
+  var mpn = part.pn || '-';
+  var desc = part.pdesc || [part.type, part.value, part.tol, part.size].filter(Boolean).join(' ') || '-';
+  var m = 9, rowH = (H - 2*m) / 3, tagW = 92, x0 = m, y0 = m, bw = W - 2*m, bh = H - 2*m;
+  var FONT = 'Arial, Helvetica, sans-serif';
+  var hasNum = !!part.num, numW = 164;
+  ctx.textBaseline = 'middle';
+  ctx.save();
+  nbRoundPath(ctx, x0, y0, bw, bh, NB_CORNER_PX);
+  ctx.clip();
+  // row 1
+  if (hasNum) {
+    ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, numW, rowH);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    var fn = nbFit(ctx, part.num, numW - 16, rowH - 8, 40, 22, 1);
+    ctx.font = 'bold ' + fn.px + 'px ' + FONT;
+    ctx.fillText(fn.lines[0], x0 + numW/2, y0 + rowH/2 + 1);
+    drawCode128(ctx, part.num, x0 + numW, y0 + 9, rowH - 18, NB_BAR_PX, bw - numW);
+  } else {
+    ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, tagW, rowH);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.font = 'bold 34px ' + FONT;
+    ctx.fillText('PN', x0 + tagW/2, y0 + rowH/2);
+    ctx.fillStyle = '#000'; ctx.textAlign = 'left';
+    var f1 = nbFit(ctx, pn, bw - tagW - 20, rowH - 6, 40, 20, 1);
+    ctx.font = 'bold ' + f1.px + 'px ' + FONT;
+    ctx.fillText(f1.lines[0], x0 + tagW + 10, y0 + rowH/2);
+  }
+  // rows 2 and 3
+  var rows = [['MFR PN', mpn, 1], ['Part Desc', desc, 2]];
+  for (var i = 0; i < 2; i++) {
+    var y = y0 + (i + 1) * rowH, r = rows[i];
+    ctx.fillStyle = '#fff'; ctx.fillRect(x0, y, tagW, rowH);
+    ctx.fillStyle = '#000'; ctx.textAlign = 'center';
+    var parts = r[0].split(' ');
+    ctx.font = 'bold 24px ' + FONT;
+    ctx.fillText(parts[0], x0 + tagW/2, y + rowH/2 - 13);
+    ctx.fillText(parts[1], x0 + tagW/2, y + rowH/2 + 13);
+    ctx.textAlign = 'left';
+    var pad = 10, maxW = bw - tagW - 2*pad;
+    var f = nbFit(ctx, r[1], maxW, rowH - 6, r[2] === 2 ? 28 : 40, r[2] === 2 ? 16 : 20, r[2]);
+    ctx.font = 'bold ' + f.px + 'px ' + FONT;
+    var lh = f.px * 1.1, ty = y + rowH/2 - (f.lines.length - 1) * lh / 2;
+    for (var k = 0; k < f.lines.length; k++) ctx.fillText(f.lines[k], x0 + tagW + pad, ty + k * lh);
+  }
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (var q = 1; q < 3; q++) { ctx.moveTo(x0, y0 + q*rowH); ctx.lineTo(x0 + bw, y0 + q*rowH); }
+  ctx.moveTo(x0 + (hasNum ? numW : tagW), y0); ctx.lineTo(x0 + (hasNum ? numW : tagW), y0 + rowH);
+  ctx.moveTo(x0 + tagW, y0 + rowH); ctx.lineTo(x0 + tagW, y0 + bh);
+  ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+  nbRoundPath(ctx, x0, y0, bw, bh, NB_CORNER_PX);
+  ctx.stroke();
+  return c.toDataURL('image/png');
+}
+
+function nbEnsure() {
+  if (nbConnected && window.Niimbot) return Promise.resolve(true);
+  return nbConnect();
+}
+
+function nbPrintUrls(urls) {
+  var opts = {model: NB_MODEL, size: NB_SIZE, density: NB_MODEL.density,
+    onProgress: function(p) { nbLog('progress: ' + JSON.stringify(p)); }};
+  nbStatus('printing ' + urls.length + ' label(s)...');
+  var job = urls.length === 1 ? window.Niimbot.printImage(urls[0], opts) : window.Niimbot.printBatch(urls, opts);
+  return Promise.resolve(job).then(function() {
+    nbStatus('print finished (' + urls.length + ')');
+  }).catch(function(e) {
+    var msg = e && e.message ? e.message : String(e);
+    nbStatus('print failed: ' + msg + ' (check paper/lid and connection)', true);
+  });
+}
+
+function nbTestLabel() {
+  nbEnsure().then(function(ok) {
+    if (!ok) return;
+    var url = nbRenderLabel({num:'R-0102', dkpn:'311-10.0KHRCT-ND', pn:'RC0603FR-0710KL', pdesc:'RES 10K OHM 1% 1/10W 0603'});
+    nbLog('test label rendered, ' + NB_SIZE.w_px + 'x' + NB_SIZE.h_px + ' px');
+    return nbPrintUrls([url]);
+  });
+}
+
+function nbPrintMarked() {
+  var marked = db.filter(function(p) { return p.labelMark; });
+  if (!marked.length) { nbStatus('no parts marked for labels', true); return; }
+  nbEnsure().then(function(ok) {
+    if (!ok) return;
+    return nbPrintUrls(marked.map(nbRenderLabel));
+  });
+}
+
+function nbPrintForm() {
+  var g = function(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  var cur = (typeof editId !== 'undefined' && editId !== null) ? db.find(function (x) { return x.id === editId; }) : null;
+  var part = {num: (cur && cur.num) || peekNum(g('f-type')), dkpn:g('f-dkpn'), pn:g('f-pn'), pdesc:g('f-pdesc'), type:g('f-type'), value:g('f-value'), tol:g('f-tol'), size:g('f-size')};
+  nbEnsure().then(function(ok) {
+    if (!ok) return;
+    return nbPrintUrls([nbRenderLabel(part)]);
+  });
+}
+/* ===== end Niimbot ===== */
+
+function updateMarkedCount() {
+  const n = db.filter(p=>p.labelMark).length;
+  const el = document.getElementById('marked-count');
+  if (el) el.textContent = n ? '('+n+')' : '';
+  const btn = document.getElementById('print-marked-btn');
+  if (btn) btn.style.opacity = n ? '1' : '0.5';
+}
+
+/* ===== DigiKey data completion (order page) ===== */
+var dkCheckBusy = false;
+function dkPickVariation(product) {
+  var vars = product.ProductVariations || [];
+  var v = vars.find(function (x) { return x.MinimumOrderQuantity === 1 && x.DigiKeyProductNumber; })
+       || vars.find(function (x) { return x.PackageType && x.PackageType.Name && x.PackageType.Name.toLowerCase().indexOf('cut') >= 0; })
+       || vars[0];
+  return (v && v.DigiKeyProductNumber) || '';
+}
+async function dkFetchProduct(query, token) {
+  var resp = await fetch('https://api.digikey.com/products/v4/search/' + encodeURIComponent(query) + '/productdetails', {
+    method: 'GET',
+    headers: { 'Authorization': 'Bearer ' + token, 'X-DIGIKEY-Client-Id': settings.dkClientId,
+      'X-DIGIKEY-Locale-Site': 'DE', 'X-DIGIKEY-Locale-Language': 'en', 'X-DIGIKEY-Locale-Currency': 'EUR', 'Accept': 'application/json' }
+  });
+  if (resp.status === 404) return { notFound: true };
+  if (resp.status === 429) return { limit: true };
+  if (!resp.ok) return { error: resp.status };
+  var json = await resp.json();
+  return json && json.Product ? { product: json.Product } : { notFound: true };
+}
+function dkCheckDialog() {
+  var ov = document.createElement('div');
+  ov.id = 'dk-check-dialog';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;display:flex;align-items:center;justify-content:center';
+  var box = document.createElement('div');
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Check DigiKey data');
+  box.style.cssText = 'background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:22px 26px;width:680px;max-width:92vw;max-height:80vh;display:flex;flex-direction:column;color:var(--text);font-family:var(--font-ui)';
+  var title = document.createElement('div');
+  title.textContent = 'Check DigiKey data';
+  title.style.cssText = 'font-size:16px;font-weight:700;margin-bottom:12px';
+  var out = document.createElement('div');
+  out.setAttribute('role', 'status'); out.setAttribute('aria-live', 'polite');
+  out.style.cssText = 'flex:1;min-height:160px;overflow-y:auto;font-size:12.5px;line-height:1.55;white-space:pre-wrap;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:16px';
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+  function mk(label, primary) {
+    var el = document.createElement('button'); el.type = 'button'; el.textContent = label;
+    el.style.cssText = 'font-family:var(--font-ui);font-size:13px;font-weight:700;padding:8px 16px;border-radius:var(--radius);cursor:pointer;border:1px solid ' + (primary ? 'var(--accent)' : 'var(--blue-lt)') + ';background:' + (primary ? 'var(--accent)' : 'var(--blue)') + ';color:' + (primary ? 'var(--on-accent)' : '#fff');
+    row.appendChild(el); return el;
+  }
+  var cancel = mk('Cancel', false), close = mk('Close', true);
+  close.disabled = true; close.style.opacity = '0.4'; close.style.cursor = 'default';
+  box.appendChild(title); box.appendChild(out); box.appendChild(row); ov.appendChild(box); document.body.appendChild(ov);
+  var d = { out: out, cancelled: false, finished: false };
+  d.setText = function (t) { out.textContent = t; out.scrollTop = out.scrollHeight; };
+  function shut() { ov.remove(); document.removeEventListener('keydown', onKey, true); dkCheckBusy = false; }
+  d.finish = function () {
+    d.finished = true;
+    cancel.disabled = true; cancel.style.opacity = '0.4'; cancel.style.cursor = 'default';
+    close.disabled = false; close.style.opacity = ''; close.style.cursor = 'pointer'; close.focus();
+  };
+  cancel.addEventListener('click', function () {
+    if (d.finished || d.cancelled) return;
+    d.cancelled = true; cancel.disabled = true; cancel.style.opacity = '0.4'; cancel.style.cursor = 'default';
+    out.textContent += '\nCancelling after the current search...';
+  });
+  close.addEventListener('click', function () { if (d.finished) shut(); });
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (d.finished) shut(); else cancel.click(); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      var btns = [cancel, close].filter(function (b) { return !b.disabled; });
+      if (!btns.length) return;
+      var k = btns.indexOf(document.activeElement);
+      btns[(k + (e.shiftKey ? btns.length - 1 : 1)) % btns.length].focus();
+    }
+  }
+  document.addEventListener('keydown', onKey, true);
+  cancel.focus();
+  return d;
+}
+async function dkCheckData() {
+  if (dkCheckBusy) return;
+  dkCheckBusy = true;
+  var d = dkCheckDialog();
+  var active = db.filter(function (p) { return !p.archived; });
+  var todo = active.filter(function (p) { return !p.dkpn || !p.pdesc; });
+  if (!todo.length) { d.setText('All ' + active.length + ' parts have a DigiKey part number and a description.'); d.finish(); return; }
+  var noKey = todo.filter(function (p) { return !p.pn && !p.dkpn; });
+  var search = todo.filter(function (p) { return p.pn || p.dkpn; });
+  if (!settings.dkClientId || !settings.dkClientSecret) {
+    d.setText(todo.length + ' of ' + active.length + ' parts lack a DigiKey part number or description.\nNo DigiKey credentials are entered (Settings), so they cannot be searched.'); d.finish(); return;
+  }
+  var head = todo.length + ' of ' + active.length + ' parts lack a DigiKey part number or description.';
+  d.setText(head + '\nConnecting to DigiKey...');
+  var token = await getDKToken();
+  if (!token) { d.setText(head + '\nAuthentication failed. Check the credentials in Settings.'); d.finish(); return; }
+  var done = 0, fixed = 0, lines = [], stopped = '';
+  for (var i = 0; i < search.length; i++) {
+    if (d.cancelled) break;
+    var p = search[i], label = (p.num || '') + ' ' + (p.pn || p.dkpn);
+    d.setText(head + '\nSearching ' + (i + 1) + ' of ' + search.length + ': ' + label + '\n\n' + lines.join('\n'));
+    var r;
+    try { r = await dkFetchProduct(p.dkpn || p.pn, token); } catch (e) { r = { error: 'network' }; }
+    if (r.limit) { stopped = 'DigiKey request limit reached. Please try again later; the results so far are saved.'; break; }
+    if (r.notFound && p.dkpn && p.pn) {
+      try { r = await dkFetchProduct(p.pn, token); } catch (e) { r = { error: 'network' }; }
+      if (r.limit) { stopped = 'DigiKey request limit reached. Please try again later; the results so far are saved.'; break; }
+    }
+    if (r.error) { lines.push(label + ': DigiKey error ' + r.error); }
+    else if (r.product) {
+      var changed = [];
+      var dk = dkPickVariation(r.product), ds = (r.product.Description && r.product.Description.ProductDescription) || '';
+      if (!p.dkpn && dk) { p.dkpn = dk; changed.push('DigiKey PN ' + dk); }
+      if (!p.pdesc && ds) { p.pdesc = ds; changed.push('description'); }
+      if (changed.length) { fixed++; lines.push(label + ': added ' + changed.join(' and ')); }
+      else lines.push(label + ': found, but DigiKey gives no further data');
+      persist();
+    } else if (r.notFound) { lines.push(label + ': not found at DigiKey'); }
+    done++;
+    await new Promise(function (res) { setTimeout(res, 250); });
+  }
+  persist(); render();
+  var still = db.filter(function (p) { return !p.archived && (!p.dkpn || !p.pdesc); }).length;
+  d.setText((d.cancelled ? 'Cancelled. ' : '') + 'Checked ' + done + ' of ' + search.length + ' searchable parts, completed ' + fixed + ' and saved the database.' +
+    (noKey.length ? '\n' + noKey.length + ' part(s) have neither a manufacturer nor a DigiKey part number and were skipped: ' + noKey.map(function (p) { return p.num || p.value; }).join(', ') : '') +
+    (stopped ? '\n' + stopped : '') +
+    '\nStill incomplete: ' + still + ' of ' + active.length + '.' + (lines.length ? '\n\n' + lines.join('\n') : ''));
+  d.finish();
+}
+function setOrderQty(id, val, el) {
+  const p = db.find(x=>x.id===id);
+  if (!p) return;
+  p.oqty = Math.max(0, val||0); persist(); updateOrderCount();
+  if (el) {
+    el.value = p.oqty;
+    const tr = el.closest('tr');
+    if (tr) tr.classList.toggle('order-marked', !p.labelMark && p.oqty > 0);
+  }
+}
+function oqtyAdj(id, delta, btn) {
+  const p = db.find(x=>x.id===id); if (!p) return;
+  const inp = btn.parentNode.querySelector('input');
+  setOrderQty(id, (p.oqty||0) + delta, inp);
+}
+
+function updateOrderCount() {
+  const n = db.filter(p=>p.oqty>0).length;
+  const el = document.getElementById('order-count');
+  if (el) el.textContent = n ? '('+n+')' : '';
+}
+
+function clearOrder() {
+  if (!db.some(p=>p.oqty>0)) return;
+  if (!confirm('Clear all order quantities?')) return;
+  db.forEach(p => p.oqty = 0);
+  persist(); render();
+}
+
+function exportOrderCSV() {
+  const parts = db.filter(p=>p.oqty>0);
+  if (!parts.length) { alert('No parts with order quantity set.'); return; }
+  const hdr = 'digikey_pn,manufacturer_pn,description,manufacturer,order_qty';
+  const rows = parts.map(p =>
+    [p.dkpn||'',p.pn||'',p.pdesc||'',p.mfr||'',p.oqty
+    ].map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')
+  );
+  const blob = new Blob([[hdr,...rows].join('\n')],{type:'text/csv'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='pib_order.csv'; a.click();
+}
+
+function openDigiKeyCart() {
+  const parts = db.filter(p=>p.oqty>0 && (p.dkpn || p.pn));
+  const viaMpn = parts.filter(p=>!p.dkpn).length;
+  if (!parts.length) {
+    alert('No parts with an order quantity and a part number.\n\nSet order quantities in the order column of the parts list.');
+    return;
+  }
+  // Use DigiKey FastAdd POST method — most reliable, no URL length limit
+  // https://forum.digikey.com/t/digikey-fastadd-bulk-add-parts-into-a-digikey-cart/61356
+  const win = window.open('', '_blank');
+  let fields = parts.map((p,i) =>
+    '<input type="hidden" name="part'+(i+1)+'" value="'+(p.dkpn||p.pn)+'">' +
+    '<input type="hidden" name="qty'+(i+1)+'" value="'+p.oqty+'">' +
+    '<input type="hidden" name="cref'+(i+1)+'" value="'+(p.pn||'')+'">'
+  ).join('');
+  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Adding to DigiKey cart...</title>'
+    + '<style>body{font-family:Arial,sans-serif;background:#1f3a55;color:#d8e8f8;display:flex;'
+    + 'align-items:center;justify-content:center;height:100vh;margin:0;font-size:14px;}</style>'
+    + '</head><body><p>Opening DigiKey cart with '+parts.length+' item'+( parts.length>1?'s':'')+(viaMpn ? ' ('+viaMpn+' by manufacturer part number)' : '')+' — please wait…</p>'
+    + '<form id="f" action="https://www.digikey.com/classic/ordering/fastadd.aspx" method="post" target="_self">'
+    + '<input type="hidden" name="newcart" value="true">'
+    + '<input type="hidden" name="utm_source" value="PIB-Parts-Inventory-Bench">'
+    + fields
+    + '</form>'
+    + '<scr'+'ipt>document.getElementById("f").submit();<'+'/scr'+'ipt>'
+    + '</body></html>';
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+}
+
+function clearMarks() {
+  if (!db.some(p=>p.labelMark)) return;
+  if (!confirm('Clear all label marks?')) return;
+  db.forEach(p => p.labelMark = false);
+  persist(); render();
+}
+
+function qtyAdj(id, delta) { const p=db.find(x=>x.id===id); if(p){p.qty=Math.max(0,p.qty+delta);persist();render();} }
+var formBase = null;
+function formSnap() {
+  var out = [];
+  document.querySelectorAll('#form-panel input, #form-panel select, #form-panel textarea').forEach(function (el) {
+    if (el.type === 'checkbox' || el.type === 'radio') out.push((el.id || el.name) + '=' + el.checked);
+    else out.push((el.id || el.name) + '=' + el.value);
+  });
+  return out.join('\u0001');
+}
+function formIsOpen() { return document.getElementById('form-panel').classList.contains('open'); }
+function formDirty() { return formIsOpen() && formBase !== null && formSnap() !== formBase; }
+function focusRow(id) {
+  var tr = id == null ? null : document.querySelector('#tbody tr[data-id="' + id + '"]');
+  if (tr) tr.focus({ preventScroll: true });
+}
+function switchEdit(id) {
+  if (formIsOpen() && editId === id) return;
+  if (!formDirty()) { openEdit(id); return; }
+  var cur = editId !== null ? db.find(function (x) { return x.id === editId; }) : null;
+  var what = cur ? 'Part ' + (cur.num || cur.value) : 'The new part';
+  var back = function () { var f = document.getElementById('f-qty'); if (f) f.focus(); };
+  pibDialog(what + ' has unsaved changes.<br>Save them before switching to the selected part?', [
+    { label: 'Save', primary: true, fn: function () {
+        savePart();
+        if (formDirty()) { var f = document.getElementById('f-value'); if (f) f.focus(); return; }   // save refused (for example a missing value): stay on this part
+        openEdit(id);
+      } },
+    { label: 'Discard changes', fn: function () { openEdit(id); } },
+    { label: 'Back', fn: back }
+  ], 0);
+}
+function formTabList() {
+  var panel = document.getElementById('form-panel');
+  var lead = ['f-qty', 'cancel-btn', 'save-btn', 'save-mark-btn'].map(function (i) { return document.getElementById(i); }).filter(function (el) { return el && el.offsetParent !== null && !el.disabled; });
+  var rest = Array.prototype.slice.call(panel.querySelectorAll('input, select, textarea, button, a[href]')).filter(function (el) {
+    return el.offsetParent !== null && !el.disabled && el.tabIndex >= 0 && el.type !== 'hidden' && lead.indexOf(el) < 0;
+  });
+  return lead.concat(rest);
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey || !formIsOpen()) return;
+  if (document.querySelector('[style*="z-index:9999"]')) return;
+  var panel = document.getElementById('form-panel');
+  if (!panel.contains(e.target)) return;
+  var list = formTabList(); if (!list.length) return;
+  var i = list.indexOf(e.target);
+  var j = i < 0 ? 0 : (i + (e.shiftKey ? list.length - 1 : 1)) % list.length;
+  e.preventDefault();
+  var t = list[j]; t.focus();
+  if (t.select && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) { try { t.select(); } catch (x) {} }
+});
+function markEditingRow() {
+  document.querySelectorAll('#tbody tr.row-editing').forEach(function (t) { t.classList.remove('row-editing'); });
+  if (formIsOpen() && editId !== null) {
+    var tr = document.querySelector('#tbody tr[data-id="' + editId + '"]'); if (tr) tr.classList.add('row-editing');
+  }
+}
+function requestCloseForm() {
+  if (!formIsOpen()) return;
+  if (!formDirty()) { closeForm(); return; }
+  var cur = editId !== null ? db.find(function (x) { return x.id === editId; }) : null;
+  var what = cur ? 'Part ' + (cur.num || cur.value) : 'The new part';
+  pibDialog(what + ' has unsaved changes.<br>Save them before closing?', [
+    { label: 'Save', primary: true, fn: function () {
+        savePart();
+        if (formDirty()) { var f = document.getElementById('f-value'); if (f) f.focus(); return; }
+        if (formIsOpen()) closeForm();
+      } },
+    { label: 'Discard changes', fn: closeForm },
+    { label: 'Back', fn: function () { var f = document.getElementById('f-qty'); if (f) f.focus(); } }
+  ], 0);
+}
+document.addEventListener('keydown', function (e) {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.altKey || e.metaKey) return;
+  var t = e.target; if (!t || !t.closest || t.tagName !== 'INPUT' || !(t.closest('.qty-step') || t.classList.contains('arrow-step'))) return;
+  e.preventDefault();
+  t.value = Math.max(0, (parseInt(t.value, 10) || 0) + (e.key === 'ArrowRight' ? 1 : -1));
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.qs-btn'); if (!b) return;
+  var inp = document.getElementById(b.getAttribute('data-for')); if (!inp) return;
+  inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + parseInt(b.getAttribute('data-d'), 10));
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' || e.defaultPrevented || !formIsOpen()) return;
+  if (document.querySelector('[style*="z-index:9999"]')) return;
+  e.preventDefault(); requestCloseForm();
+});
+function rowClick(e, id) {
+  if (!formIsOpen() || e.target.closest('button,input,a,select,textarea')) return;
+  if (e.detail > 1) return;   // second click of a double click is handled by rowEdit
+  switchEdit(id);
+}
+function rowEdit(e, id) {
+  if (e.target.closest('button,input,a,select,textarea')) return;
+  try { window.getSelection().removeAllRanges(); } catch (x) {}
+  switchEdit(id);
+}
+function listRows() { return Array.prototype.slice.call(document.querySelectorAll('#tbody tr')); }
+function focusListRow(pos) {
+  var r = listRows(); if (!r.length) return;
+  var t = pos === 'last' ? r[r.length - 1] : r[Math.max(0, Math.min(pos, r.length - 1))];
+  t.focus();
+}
+function focusSearch(selectAll) {
+  var se = document.getElementById('search'); if (!se) return;
+  se.focus(); if (selectAll) se.select();
+}
+function moveRow(tr, key) {
+  var r = listRows(), i = r.indexOf(tr), n = r.length;
+  if (key === 'ArrowDown') { if (i < n - 1) r[i + 1].focus(); else if (currentPage < totalPages - 1) { goPage(currentPage + 1); focusListRow(0); } }
+  else if (key === 'ArrowUp') { if (i > 0) r[i - 1].focus(); else if (currentPage > 0) { goPage(currentPage - 1); focusListRow('last'); } else focusSearch(true); }
+  else if (key === 'Home') r[0].focus();
+  else if (key === 'End') r[n - 1].focus();
+  else if (key === 'PageDown') { if (currentPage < totalPages - 1) { goPage(currentPage + 1); focusListRow(0); } else r[n - 1].focus(); }
+  else if (key === 'PageUp') { if (currentPage > 0) { goPage(currentPage - 1); focusListRow(0); } else r[0].focus(); }
+}
+function rowKey(e, id) {
+  if (e.target !== e.currentTarget || e.ctrlKey || e.altKey || e.metaKey) return;
+  var k = e.key, tr = e.currentTarget;
+  if (k === 'Enter') { e.preventDefault(); switchEdit(id); }
+  else if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Home' || k === 'End' || k === 'PageDown' || k === 'PageUp') { e.preventDefault(); moveRow(tr, k); }
+  else if (k === 'Tab') { e.preventDefault(); focusSearch(true); }
+  else if (k === ' ') { e.preventDefault(); var cb = tr.querySelector('.lbl-check'); if (cb) cb.click(); }
+  else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    var bs = tr.querySelectorAll('button'); if (bs.length > 1) { e.preventDefault(); oqtyAdj(id, k === 'ArrowLeft' ? -1 : 1, k === 'ArrowLeft' ? bs[0] : bs[1]); }
+  }
+  else if (k === 'd' || k === 'D') { var a = tr.querySelector('a.ds-link'); if (a) { e.preventDefault(); window.open(a.href, '_blank'); } }
+}
+function del(id) { if(!confirm('Delete this part? Its number will not be reused.'))return; db=db.filter(p=>p.id!==id);persist();render(); }
+function pibDialog(html, buttons, focusIdx) {
+  var old = document.getElementById('pib-dialog'); if (old) old.remove();
+  var ov = document.createElement('div');
+  ov.id = 'pib-dialog';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;display:flex;align-items:center;justify-content:center';
+  var box = document.createElement('div');
+  box.style.cssText = 'background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:22px 26px;width:460px;max-width:90vw;color:var(--text);font-family:var(--font-ui)';
+  var msg = document.createElement('div');
+  msg.style.cssText = 'font-size:14px;line-height:1.55;margin-bottom:18px';
+  msg.innerHTML = html;
+  box.appendChild(msg);
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+  function close() { ov.remove(); document.removeEventListener('keydown', onKey, true); }
+  var els = buttons.map(function (b) {
+    var el = document.createElement('button');
+    el.type = 'button'; el.textContent = b.label;
+    el.style.cssText = 'font-family:var(--font-ui);font-size:13px;font-weight:700;padding:8px 16px;border-radius:var(--radius);cursor:pointer;border:1px solid ' + (b.primary ? 'var(--accent)' : 'var(--blue-lt)') + ';background:' + (b.primary ? 'var(--accent)' : 'var(--blue)') + ';color:' + (b.primary ? 'var(--on-accent)' : '#fff');
+    el.addEventListener('click', function () { close(); if (b.fn) b.fn(); });
+    row.appendChild(el); return el;
+  });
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Tab' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      var i = els.indexOf(document.activeElement), back = e.shiftKey || e.key === 'ArrowLeft';
+      els[(i + (back ? els.length - 1 : 1) + (i < 0 ? 0 : 0)) % els.length].focus();
+    }
+  }
+  document.addEventListener('keydown', onKey, true);
+  box.appendChild(row); ov.appendChild(box); document.body.appendChild(ov);
+  els[focusIdx || 0].focus();
+}
+var showArchived = false;
+function toggleArchived() { showArchived = !showArchived; currentPage = 0; render(); var b = document.getElementById('arch-btn'); if (b) b.focus(); }
+function archiveFromForm() {
+  if (editId === null) return;
+  var p = db.find(function (x) { return x.id === editId; }); if (!p) return;
+  var id = p.id, label = (p.num || '') + ' ' + (p.pn || p.value || '');
+  if (p.archived) {
+    p.archived = false; persist(); closeForm(); render();
+    scanToast(label + ' restored to the parts list');
+    return;
+  }
+  var html;
+  if ((p.qty || 0) > 0) {
+    html = '<b>' + label + '</b> is still in stock (' + p.qty + ' pcs).<br><br>Archiving hides the part from the list and from the search. You probably want to keep it visible while stock remains.';
+  } else {
+    html = '<b>' + label + '</b> will not be deleted, only hidden from the list and the search.<br><br>Its number ' + (p.num || '') + ' belongs to a physical position in your storage and is never removed or reused. You can bring the part back with the archived button above the list.';
+  }
+  pibDialog(html, [
+    { label: 'archive part', primary: (p.qty || 0) === 0, fn: function () {
+        var q = db.find(function (x) { return x.id === id; }); if (!q) return;
+        q.archived = true; q.oqty = 0; q.labelMark = false;
+        persist(); closeForm(); render();
+        scanToast(label + ' archived \u2013 show it again with the archived button');
+    } },
+    { label: 'cancel', primary: (p.qty || 0) > 0 }
+  ], (p.qty || 0) > 0 ? 1 : 0);
+}
+
+function clearForm() {
+  document.getElementById('f-type').value='R';
+  document.getElementById('f-size').value='0603';
+  document.getElementById('f-diel').value='';
+  document.getElementById('f-comp').value='';
+  document.getElementById('f-chan').value='';
+  document.getElementById('f-tc').value='';
+  document.getElementById('f-dtype').value='';
+  document.getElementById('f-led-colour').value='';
+  document.getElementById('led-colour-group').style.display='none';
+  document.getElementById('f-ftype').value='';
+  document.getElementById('f-fvolt').value='';
+  document.getElementById('f-fbreak').value='';
+  document.getElementById('f-fresp').value='';
+  document.getElementById('f-fields').classList.remove('visible');
+  document.getElementById('f-ltype').value='';
+  document.getElementById('f-lir').value='';
+  document.getElementById('f-imp').value='';
+  document.getElementById('f-ldcr').value='';
+  document.getElementById('ferrite-imp-group').style.display='none';
+  document.getElementById('ferrite-dcr-group').style.display='none';
+  document.getElementById('l-fields').classList.remove('visible');
+  ['f-value','f-tol','f-pn','f-dkpn','f-pdesc','f-mfr','f-qty','f-low','f-oqty','f-volt','f-pwr','f-id','f-vbr','f-io','f-vz','f-ds','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cap-fields').classList.remove('visible');
+  document.getElementById('res-fields').classList.remove('visible');
+  document.getElementById('q-fields').classList.remove('visible');
+  document.getElementById('d-fields').classList.remove('visible');
+  document.getElementById('lookup-status').textContent='';
+  document.getElementById('lookup-status').className='lookup-status';
+  formBase = formSnap();
+}
+function openAdd() {
+  if (activePage !== 'parts') showPage('parts');
+  editId=null; document.getElementById('form-title').textContent='add part';
+  setFormBadge('new part \u2013 not yet in the database, the number is assigned on saving', 'new');
+  clearForm(); document.getElementById('form-panel').classList.add('open');
+  const plb = document.getElementById('print-label-btn'); if(plb) plb.style.display='none';
+  const dpb = document.getElementById('archive-part-btn'); if(dpb) dpb.style.display='none';
+  const btn=document.getElementById('add-btn');
+  btn.textContent='× cancel'; btn.className='btn btn-neutral'; btn.onclick=requestCloseForm;
+  setTimeout(() => document.getElementById('f-pn').focus(), 50);
+}
+function openEdit(id) {
+  if (activePage !== 'parts') showPage('parts');
+  editId=id; const p=db.find(x=>x.id===id);
+  setFormBadge('');
+  document.getElementById('form-title').textContent='edit part' + (p.num ? '  ' + p.num : '');
+  const plb2 = document.getElementById('print-label-btn'); if(plb2) plb2.style.display='inline-flex';
+  const dpb2 = document.getElementById('archive-part-btn'); if(dpb2) { dpb2.style.display='inline-flex'; dpb2.textContent = p.archived ? 'restore part' : 'archive part'; }
+  document.getElementById('f-type').value=p.type;
+  document.getElementById('f-value').value=p.value;
+  document.getElementById('f-tol').value=p.tol||'';
+  document.getElementById('f-size').value=p.size;
+  document.getElementById('f-pn').value=p.pn||'';
+  document.getElementById('f-dkpn').value=p.dkpn||'';
+  document.getElementById('f-pdesc').value=p.pdesc||'';
+  document.getElementById('f-mfr').value=p.mfr||'';
+  document.getElementById('f-qty').value=p.qty;
+  document.getElementById('f-low').value=p.low||'';
+  document.getElementById('f-oqty').value=p.oqty||0;
+  document.getElementById('f-diel').value=p.diel||'';
+  document.getElementById('f-volt').value=p.volt||'';
+  document.getElementById('f-comp').value=p.comp||'';
+  document.getElementById('f-pwr').value=p.pwr||'';
+  document.getElementById('f-tc').value=p.tc||'';
+  // Transistor
+  document.getElementById('f-chan').value=p.chan||'';
+  document.getElementById('f-id').value=p.id_cont||'';
+  // Diode
+  document.getElementById('f-dtype').value=p.dtype||'';
+  document.getElementById('f-vbr').value=p.vbr||'';
+  document.getElementById('f-io').value=p.io||'';
+  document.getElementById('f-vz').value=p.vz||'';
+  document.getElementById('f-led-colour').value=p.led_colour||'';
+  document.getElementById('led-colour-group').style.display=(p.dtype==='LED'?'block':'none');
+  // Fuse
+  document.getElementById('f-ftype').value=p.ftype||'';
+  document.getElementById('f-fvolt').value=p.fvolt||'';
+  document.getElementById('f-fbreak').value=p.fbreak||'';
+  document.getElementById('f-fresp').value=p.fresp||'';
+  // Inductor
+  document.getElementById('f-ltype').value=p.ltype||'';
+  document.getElementById('f-lir').value=p.lir||'';
+  document.getElementById('f-imp').value=p.imp||'';
+  document.getElementById('f-ldcr').value=p.ldcr||'';
+  const isFerrite2 = p.ltype==='ferrite bead';
+  document.getElementById('ferrite-imp-group').style.display=isFerrite2?'block':'none';
+  document.getElementById('ferrite-dcr-group').style.display=isFerrite2?'block':'none';
+  document.getElementById('f-ds').value=p.ds||'';
+  document.getElementById('f-notes').value=p.notes||'';
+  // Show correct conditional section
+  document.getElementById('f-fields').classList.toggle('visible',p.type==='F');
+  document.getElementById('l-fields').classList.toggle('visible',p.type==='L');
+  document.getElementById('cap-fields').classList.toggle('visible',p.type==='C');
+  document.getElementById('res-fields').classList.toggle('visible',p.type==='R');
+  document.getElementById('q-fields').classList.toggle('visible',p.type==='Q');
+  document.getElementById('d-fields').classList.toggle('visible',p.type==='D');
+  document.getElementById('lookup-status').textContent='';
+  document.getElementById('form-panel').classList.add('open');
+  const btn=document.getElementById('add-btn');
+  btn.textContent='× cancel'; btn.className='btn btn-neutral'; btn.onclick=requestCloseForm;
+  formBase = formSnap();
+  markEditingRow();
+  setTimeout(function () { var q = document.getElementById('f-qty'); if (q && formIsOpen() && editId === id) { q.focus(); q.select(); } }, 30);
+}
+function setFormBadge(text, kind) {
+  var b = document.getElementById('form-badge'); if (!b) return;
+  if (!text) { b.style.display = 'none'; return; }
+  b.textContent = text;
+  b.style.background = kind === 'new' ? '#2e7d4f' : '#b07a1c';
+  b.style.display = 'block';
+}
+
+function closeForm() {
+  var closedId = editId;
+  formBase = null; setTimeout(function () {
+    markEditingRow();
+    if (formIsOpen() || activePage !== 'parts') return;
+    var ae = document.activeElement;
+    if (ae && ae !== document.body && !(ae.closest && ae.closest('#form-panel'))) return;
+    var tr = closedId != null ? document.querySelector('#tbody tr[data-id="' + closedId + '"]') : null;
+    if (tr) tr.focus({ preventScroll: true }); else focusSearch(false);
+  }, 0);
+  setFormBadge('');
+  document.getElementById('form-panel').classList.remove('open');
+  const plb3 = document.getElementById('print-label-btn'); if(plb3) plb3.style.display='none';
+  const dpb3 = document.getElementById('archive-part-btn'); if(dpb3) dpb3.style.display='none';
+  const btn=document.getElementById('add-btn');
+  btn.textContent='+ add part'; btn.className='btn btn-primary'; btn.onclick=openAdd;
+}
+function savePart(markLabel) {
+  const v=document.getElementById('f-value').value.trim();
+  if(!v){alert('Value is required.');return;}
+  const part={
+    id:editId||nextId(),
+    num: (function () {
+      const ty = document.getElementById('f-type').value;
+      const old = editId ? ((db.find(x=>x.id===editId)||{}).num || '') : '';
+      if (old && old.indexOf(numPrefix(ty) + '-') === 0) return old;
+      const nn = takeNum(ty);
+      if (old) setTimeout(function () { scanToast('type changed: number ' + old + ' replaced by ' + nn); }, 50);
+      return nn;
+    })(),
+    type:document.getElementById('f-type').value,
+    value:v,
+    tol:document.getElementById('f-tol').value.trim(),
+    size:document.getElementById('f-size').value,
+    pn:document.getElementById('f-pn').value.trim(),
+    dkpn:document.getElementById('f-dkpn').value.trim(),
+    pdesc:document.getElementById('f-pdesc').value.trim(),
+    mfr:document.getElementById('f-mfr').value.trim(),
+    qty:parseInt(document.getElementById('f-qty').value)||0,
+    low:parseInt(document.getElementById('f-low').value)||0,
+    oqty:parseInt(document.getElementById('f-oqty').value)||0,
+    diel:document.getElementById('f-diel').value,
+    volt:document.getElementById('f-volt').value.trim(),
+    ftype:document.getElementById('f-ftype').value,
+    fvolt:document.getElementById('f-fvolt').value.trim(),
+    fbreak:document.getElementById('f-fbreak').value.trim(),
+    fresp:document.getElementById('f-fresp').value.trim(),
+    ltype:document.getElementById('f-ltype').value,
+    lir:document.getElementById('f-lir').value.trim(),
+    imp:document.getElementById('f-imp').value.trim(),
+    ldcr:document.getElementById('f-ldcr').value.trim(),
+    comp:document.getElementById('f-comp').value,
+    pwr:document.getElementById('f-pwr').value.trim(),
+    tc:document.getElementById('f-tc').value.trim(),
+    chan:document.getElementById('f-chan').value,
+    id_cont:document.getElementById('f-id').value.trim(),
+    dtype:document.getElementById('f-dtype').value,
+    led_colour:document.getElementById('f-led-colour').value,
+    vbr:document.getElementById('f-vbr').value.trim(),
+    io:document.getElementById('f-io').value.trim(),
+    vz:document.getElementById('f-vz').value.trim(),
+    ds:document.getElementById('f-ds').value.trim(),
+    notes:document.getElementById('f-notes').value.trim(),
+    labelMark: markLabel ? true : (editId ? (db.find(p=>p.id===editId)?.labelMark||false) : false)
+  };
+  if(editId){
+    const i=db.findIndex(p=>p.id===editId); db[i]=part;
+    persist(); closeForm(); render();
+  } else {
+    db.push(part);
+    persist(); render();
+    // Keep form open for next entry — clear and focus part number
+    clearForm();
+    document.getElementById('form-panel').classList.add('open');
+    const btn=document.getElementById('add-btn');
+    btn.textContent='× cancel'; btn.className='btn btn-neutral'; btn.onclick=requestCloseForm;
+    const st=document.getElementById('lookup-status');
+    st.textContent='✔ part saved — ready for next entry';
+    st.className='lookup-status ok';
+    setTimeout(() => document.getElementById('f-pn').focus(), 50);
+  }
+}
+
+function printMarkedLabels() {
+  const marked = db.filter(p => p.labelMark);
+  if (!marked.length) { alert('No parts marked for label printing.'); return; }
+  const old = document.getElementById('pm-overlay'); if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'pm-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(10,25,40,0.6);z-index:9999;display:flex;align-items:center;justify-content:center';
+  const box = document.createElement('div');
+  box.style.cssText = 'background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:22px 26px;min-width:340px;text-align:center;color:var(--text);font-family:var(--font-ui)';
+  const msg = document.createElement('p');
+  msg.style.cssText = 'margin:0 0 16px 0;font-size:13px';
+  msg.textContent = 'Print ' + marked.length + ' marked label' + (marked.length > 1 ? 's' : '') + ' on';
+  box.appendChild(msg);
+  function close() { ov.remove(); document.removeEventListener('keydown', onKey, true); }
+  function mk(text, bg, fn) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = text;
+    b.style.cssText = 'display:block;width:210px;margin:8px auto;padding:10px 0;font-size:12px;font-weight:600;border:none;border-radius:4px;cursor:pointer;color:' + (bg === 'var(--accent)' ? 'var(--on-accent)' : '#fff') + ';background:' + bg;
+    b.addEventListener('click', function() { close(); if (fn) fn(); });
+    box.appendChild(b); return b;
+  }
+  const first = mk('&#128424;&nbsp; Niimbot M2-H (40&times;20 mm)', 'var(--accent)', nbPrintMarked);
+  mk('&#128424;&nbsp; A4 paper', 'var(--blue)', printMarkedA4);
+  mk('Cancel', 'var(--blue-lt)', null);
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Tab') {
+      const bs = box.querySelectorAll('button'); if (!bs.length) return;
+      const i = Array.prototype.indexOf.call(bs, document.activeElement);
+      e.preventDefault();
+      bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus();
+    }
+  }
+  document.addEventListener('keydown', onKey, true);
+  ov.appendChild(box); document.body.appendChild(ov);
+  first.focus();
+}
+
+function barcodeDataUrl(text) {
+  var w = code128Widths(text), mods = 0;
+  w.forEach(function (m) { mods += m; });
+  var q = 10, px = 3, W = (mods + 2 * q) * px, H = 40;
+  var c = document.createElement('canvas'); c.width = W; c.height = H;
+  var ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#000';
+  var x = q * px;
+  w.forEach(function (m, i) { if (i % 2 === 0) ctx.fillRect(x, 0, m * px, H); x += m * px; });
+  return c.toDataURL('image/png');
+}
+var LABEL_EXTRA_CSS = '.label tr{height:4mm}.label tr.r1{height:7mm}'
+  + '.numc{background:#000;color:#fff;font-weight:700;font-size:8.5pt;text-align:center;vertical-align:middle;border-right:0.3mm solid black;padding:0;letter-spacing:0.03em}'
+  + '.barc{padding:0;vertical-align:middle;text-align:center;line-height:0}'
+  + '.barc img{display:block;width:28.3mm;height:5.6mm;margin:0 0.2mm 0 0}'
+  + '.numc,.tag-pn{-webkit-print-color-adjust:exact;print-color-adjust:exact}';
+function labelTableHtml(num, dkpn, pn, desc) {
+  var h = '<table class="label"><colgroup><col style="width:7mm"><col style="width:10mm"><col style="width:29mm"></colgroup>';
+  if (num) h += '<tr class="r1"><td class="numc" colspan="2">' + num + '</td><td class="barc"><img src="' + barcodeDataUrl(num) + '"></td></tr>';
+  else h += '<tr class="r1"><td class="tag tag-pn">PN</td><td class="val" colspan="2">' + (dkpn || pn || '—') + '</td></tr>';
+  h += '<tr><td class="tag tag-std">MFR<br>PN</td><td class="val" colspan="2">' + (pn || '—') + '</td></tr>';
+  h += '<tr><td class="tag tag-std">Part<br>Desc</td><td class="val val-desc" colspan="2">' + (desc || '—') + '</td></tr>';
+  return h + '</table>';
+}
+
+function printMarkedA4() {
+  const marked = db.filter(p => p.labelMark);
+  if (!marked.length) { alert('No parts marked for label printing.'); return; }
+
+  const labelStyle = [
+    '.label{width:46mm;height:15mm;border-collapse:collapse;border:0.3mm solid black;table-layout:fixed}',
+    '.label tr{border-bottom:0.3mm solid black}',
+    '.label tr:last-child{border-bottom:none}',
+    '.tag{width:7mm;border-right:0.3mm solid black;text-align:center;vertical-align:middle;',
+    'font-size:5pt;font-weight:700;line-height:1.1;padding:0 0.3mm;background:#f0f0f0;color:black}',
+    '.tag-pn{background:black;color:white;font-size:6pt}',
+    '.tag-std{background:#f0f0f0}',
+    '.val{padding:0 1mm;font-size:6pt;font-weight:700;vertical-align:middle;',
+    'overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
+    '.val-desc{font-weight:400;font-size:5.5pt}'
+  ].join('');
+
+  const labelsHtml = marked.map(p => {
+    const dk  = p.dkpn || '';
+    const pn  = p.pn   || '';
+    const dsc = p.pdesc || [p.type,p.value,p.tol,p.size].filter(Boolean).join(' ');
+    return '<div style="display:inline-block;border:0.4mm dashed #aaa;padding:1mm;margin:1.5mm">'
+      + labelTableHtml(p.num, dk, pn, dsc)
+      + '</div>';
+  }).join('');
+
+  const css = '@page{size:A4 portrait;margin:8mm}'
+    + '*{box-sizing:border-box;margin:0;padding:0}'
+    + 'body{font-family:Arial,Helvetica,sans-serif;background:white;color:black}'
+    + 'h2{font-size:10pt;color:#555;margin-bottom:4mm;padding-bottom:2mm;border-bottom:0.3mm solid #ccc}'
+    + '.grid{display:flex;flex-wrap:wrap}'
+    + '.btn-p{margin:4mm 0;padding:6px 18px;font-size:10pt;cursor:pointer;background:#1a5a9a;color:white;border:none;border-radius:4px}'
+    + '@media print{.no-print{display:none!important}}'
+    + labelStyle + LABEL_EXTRA_CSS;
+
+  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8">'
+    + '<title>Label Queue</title>'
+    + '<style>' + css + '</style></head><body>'
+    + '<h2 class="no-print">PIB — Label Queue — ' + marked.length + ' label' + (marked.length>1?'s':'')
+    + ' &nbsp;<button class="btn-p" onclick="window.print()">Print</button></h2>'
+    + '<div class="grid">' + labelsHtml + '</div>'
+    + '</body></html>';
+
+  const win = window.open('', '_blank', 'width=800,height=600');
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => win.print(), 600);
+}
+
+function printLabel() {
+  const pn    = document.getElementById('f-pn').value.trim();
+  const dkpn  = document.getElementById('f-dkpn').value.trim();
+  const mfr   = document.getElementById('f-mfr').value.trim();
+  const pdesc = document.getElementById('f-pdesc').value.trim();
+  const value = document.getElementById('f-value').value.trim();
+  const tol   = document.getElementById('f-tol').value.trim();
+  const size  = document.getElementById('f-size').value.trim();
+  const type  = document.getElementById('f-type').value.trim();
+
+  // Use stored description or build from fields
+  let desc = pdesc || [type, value, tol, size].filter(Boolean).join(' ');
+
+  // Build label HTML shared by both modes
+  const labelHtml = `
+    <table class="label">
+      <tr><td class="tag tag-pn">PN</td><td class="val">${dkpn || pn || '&mdash;'}</td></tr>
+      <tr><td class="tag tag-std">MFR<br>PN</td><td class="val">${pn || '&mdash;'}</td></tr>
+      <tr><td class="tag tag-std">Part<br>Desc</td><td class="val val-desc">${desc || '&mdash;'}</td></tr>
+    </table>`;
+
+  const labelCss = `
+    .label { width: 46mm; height: 15mm; border-collapse: collapse; border: 0.4mm solid black; table-layout: fixed; font-family: Arial, Helvetica, sans-serif; }
+    .label tr { border-bottom: 0.3mm solid black; }
+    .label tr:last-child { border-bottom: none; }
+    .tag { width: 8mm; border-right: 0.3mm solid black; text-align: center; vertical-align: middle;
+           font-size: 5.5pt; font-weight: 600; line-height: 1.2; padding: 0 0.5mm; background: #f0f0f0; color: black; }
+    .tag-pn { background: black; color: white; font-size: 7pt; font-weight: 700; letter-spacing: 0.05em; }
+    .tag-std { background: #f0f0f0; }
+    .val { padding: 0.3mm 1.5mm; font-size: 6.5pt; font-weight: 700; vertical-align: middle;
+           overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 38mm; }
+    .val-desc { font-weight: 400; font-size: 6pt; }`;
+
+  const partInfo = `
+    <table class="part-info">
+      <tr><td>Manufacturer:</td><td>${mfr || '&mdash;'}</td></tr>
+      <tr><td>Value:</td><td>${document.getElementById('f-value')?.value || '&mdash;'}</td></tr>
+      <tr><td>Package / Size:</td><td>${document.getElementById('f-size')?.value || '&mdash;'}</td></tr>
+      <tr><td>Tolerance:</td><td>${document.getElementById('f-tol')?.value || '&mdash;'}</td></tr>
+      <tr><td>DigiKey PN:</td><td>${dkpn || '&mdash;'}</td></tr>
+      <tr><td>Datasheet:</td><td>${document.getElementById('f-ds')?.value
+        ? '<a href="' + document.getElementById('f-ds').value + '">' + document.getElementById('f-ds').value + '</a>'
+        : '&mdash;'}</td></tr>
+    </table>`;
+
+  // Open inline mode-selector window (avoids cross-window close issues)
+  const win = window.open('', '_blank', 'width=380,height=190,resizable=no,toolbar=no,menubar=no,scrollbars=no');
+  win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>'
+    + 'body{margin:0;font-family:Arial,sans-serif;background:#3a6488;color:#d8e8f8;'
+    + 'display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:16px}'
+    + 'p{font-size:13px;color:#c0d8f0;margin:0;letter-spacing:0.04em}'
+    + '.row{display:flex;gap:10px;justify-content:center}'
+    + 'button{font-size:11px;padding:9px 0;border:none;border-radius:4px;cursor:pointer;font-family:Arial,sans-serif;width:150px;font-weight:600}'
+    + '.ba{background:#1a5a9a;color:#c8d8f0}'
+    + '.bl{background:#2a5c2a;color:#a8d0a8}'
+    + '.bc{background:#4a6888;color:#a0c0d8;width:120px;font-weight:400;border:1px solid #5a7898}'
+    + 'button:hover{opacity:0.82}'
+    + '</style></head><body>'
+    + '<p>Select print mode</p>'
+    + '<div class="row">'
+    + '<button class="ba" id="ba">&#128424;&nbsp; A4 paper</button>'
+    + '<button class="bl" id="bl">&#127991;&nbsp; Label printer</button>'
+    + '</div>'
+    + '<div class="row"><button class="bc" id="bc">Cancel</button></div>'
+    + '</body></html>');
+  win.document.close();
+  // Attach events after document is written
+  const curP = (editId !== null) ? db.find(x=>x.id===editId) : null;
+  const lData = { num: (curP && curP.num) || peekNum(type), pn, dkpn, mfr, desc, labelHtml, labelCss, partInfo };
+  win.document.getElementById('bc').onclick = () => win.close();
+  win.document.getElementById('ba').onclick = () => { win.close(); printLabel_render('a4', lData); };
+  win.document.getElementById('bl').onclick = () => { win.close(); printLabel_render('label', lData); };
+}
+
+function printLabel_render(mode, d) {
+  const pn = d.pn||'', dkpn = d.dkpn||'', mfr = d.mfr||'';
+  const desc = d.desc||'', labelHtml = d.labelHtml||'';
+  const labelCss = d.labelCss||'', partInfo = d.partInfo||'';
+  const win = window.open('', '_blank', 'width=700,height=500');
+
+  const labelTableCss = [
+    '.label{width:46mm;height:15mm;border-collapse:collapse;border:0.4mm solid black;table-layout:fixed;font-family:Arial,Helvetica,sans-serif}',
+    '.label tr{border-bottom:0.3mm solid black}',
+    '.label tr:last-child{border-bottom:none}',
+    '.tag{width:7mm;border-right:0.3mm solid black;text-align:center;vertical-align:middle;',
+    'font-size:5pt;font-weight:700;line-height:1.1;padding:0 0.3mm;background:#f0f0f0;color:black}',
+    '.tag-pn{background:black;color:white;font-size:6pt;font-weight:700}',
+    '.tag-std{background:#f0f0f0}',
+    '.val{padding:0 1mm;font-size:6pt;font-weight:700;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
+    '.val-desc{font-weight:400;font-size:5.5pt}'
+  ].join('') + LABEL_EXTRA_CSS;
+
+  const labelTable = labelTableHtml(d.num, dkpn, pn, desc);
+
+  let css, body;
+
+  if (mode === 'label') {
+    css = '@page{size:46mm 15mm;margin:0}'
+      + '*{box-sizing:border-box;margin:0;padding:0}'
+      + 'html,body{width:46mm;height:15mm;overflow:hidden;background:white;font-family:Arial,Helvetica,sans-serif}'
+      + labelTableCss
+      + '.label{border:none}';
+    body = labelTable;
+  } else {
+    const piCss = '.part-info{margin-top:8mm;font-size:9pt;line-height:1.8;color:#222;border-collapse:collapse}'
+      + '.part-info td:first-child{font-weight:600;width:42mm;color:#555;vertical-align:top}'
+      + '.part-info td{padding:0.3mm 0}'
+      + '.part-info a{color:#1a5a9a;word-break:break-all}'
+      + '.btn-print{margin-top:8mm;padding:6px 18px;font-size:10pt;cursor:pointer;background:#1a5a9a;color:white;border:none;border-radius:4px}';
+    css = '@page{size:A4 portrait;margin:15mm}'
+      + '*{box-sizing:border-box;margin:0;padding:0}'
+      + 'body{font-family:Arial,Helvetica,sans-serif;background:white;color:black;padding:8mm}'
+      + 'h2{font-size:11pt;font-weight:600;margin-bottom:6mm;color:#333;border-bottom:0.3mm solid #ccc;padding-bottom:2mm}'
+      + '.label-wrap{display:inline-block;border:0.5mm dashed #888;padding:4mm}'
+      + '.cut-hint{font-size:7pt;color:#999;text-align:center;margin-bottom:2mm;letter-spacing:0.05em}'
+      + labelTableCss + piCss
+      + '@media print{.no-print{display:none!important}}';
+    const dsVal = document.getElementById('f-ds')?.value || '';
+    const dsLink = dsVal ? '<a href="' + dsVal + '">' + dsVal + '</a>' : '—';
+    const piRows = [
+      ['Manufacturer', mfr||'—'],
+      ['Value', document.getElementById('f-value')?.value||'—'],
+      ['Package / Size', document.getElementById('f-size')?.value||'—'],
+      ['Tolerance', document.getElementById('f-tol')?.value||'—'],
+      ['DigiKey PN', dkpn||'—'],
+      ['Datasheet', dsLink]
+    ].map(([k,v]) => '<tr><td>'+k+':</td><td>'+v+'</td></tr>').join('');
+    body = '<h2>PIB — Parts Inventory Bench — Label Print</h2>'
+      + '<div class="label-wrap"><div class="cut-hint">&#9986; cut here — 46 × 15 mm</div>'
+      + labelTable + '</div>'
+      + '<table class="part-info">' + piRows + '</table><br>'
+      + '<button class="btn-print no-print" onclick="window.print()">Print</button>';
+  }
+
+  const autoprint = '<scr' + 'ipt>window.onload=()=>{window.print();}</' + 'script>';
+  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Label</title>'
+    + '<style>' + css + '</style></head><body>' + body + autoprint + '</body></html>';
+
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+}
+
+document.getElementById('search').addEventListener('input', () => { currentPage=0; render(); });
+document.getElementById('search').addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if ((e.key === 'Tab' && !e.shiftKey) || e.key === 'ArrowDown') {
+    if (listRows().length) { e.preventDefault(); focusListRow(0); }
+  } else if (e.key === 'Tab' && e.shiftKey) {
+    var nv = document.querySelector('#nav .nav-item[tabindex="0"]') || document.querySelector('#nav .nav-item'); if (nv) { e.preventDefault(); nv.focus(); }
+  } else if (e.key === 'Escape' && this.value) {
+    e.preventDefault(); this.value = ''; currentPage = 0; render();
+  }
+});
+document.getElementById('filter-type').addEventListener('change', () => { currentPage=0; render(); });
+document.getElementById('filter-size').addEventListener('change', () => { currentPage=0; render(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === '?' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.defaultPrevented) {
+    var tg = e.target && e.target.tagName;
+    if (tg !== 'INPUT' && tg !== 'TEXTAREA' && tg !== 'SELECT' && !formIsOpen() && !document.querySelector('[style*="z-index:9999"]')) { e.preventDefault(); showPage('help'); return; }
+  }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || activePage !== 'parts') return;
+  if (formIsOpen() || document.querySelector('[style*="z-index:9999"]')) return;
+  var t = e.target, tag = (t && t.tagName) || '';
+  var inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  var inPage = t === document.body || (t.closest && t.closest('#page-parts'));
+  if (e.key === 'Tab') {
+    if (t === document.getElementById('search') || tag === 'TR' || !inPage) return;   // handled elsewhere / leave the page
+    e.preventDefault(); focusSearch(true); return;
+  }
+  if (e.key === 'Escape' && tag === 'SELECT') { e.preventDefault(); focusSearch(true); return; }
+  if (inField) return;
+  var k = e.key;
+  if (k === '+') { e.preventDefault(); openAdd(); }
+  else if (k === 'l' || k === 'L') { e.preventDefault(); toggleLowFilter(); if (listRows().length) focusListRow(0); else focusSearch(false); }
+  else if (k === 'a' || k === 'A') { e.preventDefault(); toggleArchived(); focusSearch(false); }
+  else if (k === 't' || k === 'T') { e.preventDefault(); document.getElementById('filter-type').focus(); }
+  else if (k === 's' || k === 'S') { e.preventDefault(); document.getElementById('filter-size').focus(); }
+});
+init();
+showPage('parts');
+focusSearch(false);
+</script>
+</body>
+</html>
