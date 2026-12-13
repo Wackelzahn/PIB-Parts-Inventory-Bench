@@ -40,7 +40,8 @@
     --radius-lg: 8px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: 'Courier New', Courier, 'DejaVu Sans Mono', monospace; font-size: 13px; min-height: 100vh; }
+  body { background: var(--bg); color: var(--text); font-family: 'PIB Zero', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 13px; min-height: 100vh; }
+  button, input, select, textarea { font-family: inherit; }
   .container { max-width: 1280px; margin: 0 auto; padding: 1.5rem; }
 
   header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 1.25rem; border-bottom: 0.5px solid var(--border); padding-bottom: 1rem; }
@@ -108,7 +109,7 @@
   .badge-U  { background: #282828; color: #909090; border: 0.5px solid #484848; }
   .badge-F  { background: #2a1f10; color: #d08030; border: 0.5px solid #6b3f10; }
   .qty-low { color: #c8902a; font-weight: 700; }
-  .qty-ok  { color: #5a9a5a; font-weight: 700; }
+  .qty-ok  { color: var(--text); font-weight: 600; }
 
   .panel { display: none; margin-bottom: 1rem; border: 0.5px solid var(--border2); border-radius: var(--radius-lg); background: var(--bg2); padding: 1.25rem; }
   .panel.open { display: block; }
@@ -265,7 +266,7 @@
   html[data-theme="light"] .stat-value.warn { color: #a86a10; }
   html[data-theme="light"] .stat-value.ok { color: #2a7a2a; }
   html[data-theme="light"] .qty-low { color: #a86a10; }
-  html[data-theme="light"] .qty-ok { color: #2a7a2a; }
+  html[data-theme="light"] .qty-ok { color: var(--text); }
   html[data-theme="light"] .btn-blue, html[data-theme="light"] .btn-purple { color: #ffffff; }
   html[data-theme="light"] .brand-name { color: var(--text); }
   /* ===== app shell: sidebar + main ===== */
@@ -350,6 +351,9 @@
   #form-panel .l-fields.visible, #form-panel .q-fields.visible, #form-panel .d-fields.visible { display: contents; }
   #form-panel .cap-divider { display: none; }
   #form-panel .form-group { min-width: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  }
   .side-status { border-top: none; padding: 10px 8px 0 8px; display: flex; flex-direction: column; gap: 9px; }
   .ss-row { display: flex; gap: 9px; align-items: flex-start; }
   .ss-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); margin-top: 4px; flex: 0 0 8px; }
@@ -383,7 +387,7 @@
   <div class="brand">
     <div class="brand-name">PIB</div>
     <div class="brand-sub">Parts Inventory Bench</div>
-    <div class="brand-ver">v2.9.1</div>
+    <div class="brand-ver">v2.10.0</div>
   </div>
   <nav id="nav" aria-label="main menu">
     <button class="nav-item sel" data-page="parts" tabindex="0" onclick="showPage('parts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Parts</button>
@@ -456,7 +460,7 @@
         <label>part number</label>
         <div class="input-row">
           <input type="text" id="f-pn" class="finput" placeholder="e.g. RC0603FR-0710KL" onkeydown="pnEnter(event)" oninput="this.value=this.value.toUpperCase()">
-          <button class="btn btn-purple" id="lookup-btn" onclick="lookupPart()" title="auto-fill from DigiKey">⬇ lookup</button>
+          <button class="btn btn-neutral" id="lookup-btn" onclick="lookupPart()" title="auto-fill from DigiKey">⬇ lookup</button>
           <button class="btn btn-neutral" id="copy-btn" onclick="copyPN()" title="copy part number to clipboard">⎘ copy</button>
         </div>
         <span id="lookup-status" class="lookup-status"></span>
@@ -713,8 +717,8 @@
       <button class="btn btn-neutral" id="cancel-btn" onclick="requestCloseForm()" tabindex="0">cancel</button>
       <button class="btn btn-neutral" id="print-label-btn" onclick="printLabel()" style="display:none">🖨 print label</button>
       <button class="btn btn-neutral" id="nb-form-btn" onclick="nbPrintForm()">🖨 M2-H label</button>
-      <button class="btn btn-green" onclick="savePart()" id="save-btn" tabindex="0">✔ save part</button>
-      <button class="btn btn-amber" onclick="savePart(true)" id="save-mark-btn" tabindex="0">✔ save &amp; mark label</button>
+      <button class="btn btn-primary" onclick="savePart()" id="save-btn" tabindex="0">✔ save part</button>
+      <button class="btn btn-neutral" onclick="savePart(true)" id="save-mark-btn" tabindex="0">✔ save &amp; mark label</button>
     </div>
   </div>
 
@@ -752,35 +756,35 @@
   <section class="page" id="page-database" style="display:none">
     <h1 class="page-title">Database</h1>
     <p class="page-desc">Keep your parts list safe. The database is saved automatically in this browser; use these functions for files and backups.</p>
-    <div class="act"><button class="btn btn-blue" onclick="exportJSON()">Export JSON</button><span class="act-desc">Save the whole database, including settings, as a JSON file.</span></div>
-    <div class="act"><button class="btn btn-blue" onclick="makeBackup()">Backup with date</button><span class="act-desc">Save a copy whose file name contains today's date.</span></div>
-    <div class="act"><button class="btn btn-blue" onclick="loadBackup()">Restore backup&hellip;</button><span class="act-desc">Load a backup file. PIB warns you before it replaces the current database.</span></div>
-    <div class="act"><button class="btn btn-blue" onclick="exportCSV()">Export CSV</button><span class="act-desc">Export the parts list for a spreadsheet program.</span></div>
-    <div class="act"><button class="btn btn-blue" onclick="fixNumbers()">Fix part numbers</button><span class="act-desc">Assign new numbers to parts whose number does not match their type. Asks for confirmation first.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="exportJSON()">Export JSON</button><span class="act-desc">Save the whole database as a JSON file. The DigiKey client secret is not included.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="makeBackup()">Backup with date</button><span class="act-desc">Save a copy whose file name contains today's date.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="loadBackup()">Restore backup&hellip;</button><span class="act-desc">Load a backup file. PIB warns you before it replaces the current database.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="exportCSV()">Export CSV</button><span class="act-desc">Export the parts list for a spreadsheet program.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="fixNumbers()">Fix part numbers</button><span class="act-desc">Assign new numbers to parts whose number does not match their type. Asks for confirmation first.</span></div>
   </section>
 
   <section class="page" id="page-labels" style="display:none">
     <h1 class="page-title">Labels</h1>
     <p class="page-desc">Mark parts in the list with the label checkbox, then print all marked labels at once.</p>
-    <div class="act"><button class="btn btn-blue" onclick="printMarkedLabels()" id="print-marked-btn">Print marked <span id="marked-count" class="lbl-count"></span></button><span class="act-desc">Print the labels of all parts marked with the label checkbox, on the M2-H or on A4 paper.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="printMarkedLabels()" id="print-marked-btn">Print marked <span id="marked-count" class="lbl-count"></span></button><span class="act-desc">Print the labels of all parts marked with the label checkbox, on the M2-H or on A4 paper.</span></div>
     <div class="act"><button class="btn btn-red" onclick="clearMarks()">Clear marks</button><span class="act-desc">Remove the label mark from all parts.</span></div>
   </section>
 
   <section class="page" id="page-printer" style="display:none">
     <h1 class="page-title">Printer</h1>
     <p class="page-desc">Niimbot M2-H label printer. The connection status is shown at the bottom left.</p>
-    <div class="act"><button class="btn btn-blue" onclick="nbConnect()" id="nb-connect-btn">Connect printer</button><span class="act-desc">Niimbot M2-H with 40&times;20 mm labels, over Bluetooth. Requires Chrome or Edge and a page served from localhost.</span></div>
-    <div class="act"><button class="btn btn-blue" onclick="nbTestLabel()">Test label</button><span class="act-desc">Print one sample label to check alignment and the barcode.</span></div>
-    <div class="act"><button class="btn btn-blue" onclick="nbPrintMarked()">Print marked on M2-H</button><span class="act-desc">Print the labels of all marked parts directly on the M2-H.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="nbConnect()" id="nb-connect-btn">Connect printer</button><span class="act-desc">Niimbot M2-H with 40&times;20 mm labels, over Bluetooth. Requires Chrome or Edge and a page served from localhost.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="nbTestLabel()">Test label</button><span class="act-desc">Print one sample label to check alignment and the barcode.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="nbPrintMarked()">Print marked on M2-H</button><span class="act-desc">Print the labels of all marked parts directly on the M2-H.</span></div>
     <div id="nb-log"></div>
   </section>
 
   <section class="page" id="page-order" style="display:none">
     <h1 class="page-title">Order</h1>
     <p class="page-desc">Enter order quantities in the parts list, then create the DigiKey cart or an order file.</p>
-    <div class="act"><button class="btn btn-blue" onclick="openDigiKeyCart()">Open DigiKey cart <span id="order-count" class="order-count"></span></button><span class="act-desc">Send all parts with an order quantity to a DigiKey cart.</span></div>
-    <div class="act"><button class="btn btn-blue" onclick="exportOrderCSV()">Export order CSV</button><span class="act-desc">Save the order list as a CSV file that DigiKey can import.</span></div>
-    <div class="act"><button class="btn btn-blue" id="dk-check-btn" onclick="dkCheckData()">Check DigiKey data</button><span class="act-desc">Check that every part has a DigiKey part number and a description. Missing data is searched at DigiKey and saved to the part.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="openDigiKeyCart()">Open DigiKey cart <span id="order-count" class="order-count"></span></button><span class="act-desc">Send all parts with an order quantity to a DigiKey cart.</span></div>
+    <div class="act"><button class="btn btn-neutral" onclick="exportOrderCSV()">Export order CSV</button><span class="act-desc">Save the order list as a CSV file that DigiKey can import.</span></div>
+    <div class="act"><button class="btn btn-neutral" id="dk-check-btn" onclick="dkCheckData()">Check DigiKey data</button><span class="act-desc">Check that every part has a DigiKey part number and a description. Missing data is searched at DigiKey and saved to the part.</span></div>
     <div class="act"><button class="btn btn-red" onclick="clearOrder()">Clear order</button><span class="act-desc">Set all order quantities back to zero.</span></div>
   </section>
 
@@ -804,7 +808,7 @@
     <p class="page-desc">DigiKey access and appearance.</p>
   <!-- Settings panel -->
   <div class="panel open page-block" id="settings-panel">
-    <h2>settings — digikey API credentials</h2>
+    <h2>DigiKey API credentials</h2>
     <div class="settings-grid">
       <div class="form-group">
         <label>digikey client ID</label>
@@ -815,16 +819,14 @@
         <input type="password" id="s-client-secret" class="finput" placeholder="your DigiKey client secret">
       </div>
       <div class="settings-note">
-        Credentials are stored only in your local JSON file and sent only to <strong>api.digikey.com</strong>.
+        Credentials are stored only in this browser and sent only to <strong>api.digikey.com</strong>. The client secret is not written to exported backups, so enter it again on a new computer or browser.
         Get your Client ID and Secret from the DigiKey API portal at <strong>developer.digikey.com</strong> — create an app and select the <strong>Product Information v4</strong> product.
-        Save your JSON file after entering credentials to persist them.
       </div>
     </div>
     <div class="form-actions">
       <span id="cred-status" class="lookup-status" style="margin-right:auto"></span>
-      <button class="btn btn-neutral" onclick="showPage('parts')">close</button>
-      <button class="btn btn-purple" onclick="testConnection()">⬡ test connection</button>
-      <button class="btn btn-green" onclick="saveCredentials()">✔ save credentials</button>
+      <button class="btn btn-neutral" onclick="testConnection()">⬡ test connection</button>
+      <button class="btn btn-primary" onclick="saveCredentials()">✔ save credentials</button>
     </div>
   </div>
 
@@ -1029,8 +1031,10 @@ async function testConnection() {
 }
 
 // ── File I/O ─────────────────────────────────────────────
+function exportSettings() { return { dkClientId: settings.dkClientId || '' }; }
+
 function exportJSON() {
-  const blob = new Blob([JSON.stringify({ settings, parts: db }, null, 2)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify({ settings: exportSettings(), parts: db }, null, 2)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pib_database.json'; a.click();
 }
 
@@ -1040,7 +1044,7 @@ function makeBackup() {
   const stamp = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())
                +'_'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds());
   const fname = 'pib_backup_' + stamp + '.json';
-  const blob = new Blob([JSON.stringify({ settings, parts: db }, null, 2)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify({ settings: exportSettings(), parts: db }, null, 2)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
 }
 
@@ -1057,7 +1061,13 @@ function onFileLoad(e) {
       const data = JSON.parse(ev.target.result);
       if (data.parts && Array.isArray(data.parts)) {
         db = data.parts;
-        if (data.settings) { settings = data.settings; dkToken = null; dkTokenExpiry = 0; }
+        if (data.settings) {
+          const keep = settings;
+          settings = Object.assign({}, keep, data.settings);
+          if (!data.settings.dkClientSecret) settings.dkClientSecret = keep.dkClientSecret || '';
+          if (!data.settings.dkClientId) settings.dkClientId = keep.dkClientId || '';
+          dkToken = null; dkTokenExpiry = 0;
+        }
       } else if (Array.isArray(data)) {
         db = data;
       } else { alert('Invalid file format.'); return; }

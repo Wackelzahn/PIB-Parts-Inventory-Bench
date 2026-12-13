@@ -50,7 +50,7 @@ All data is kept in the `localStorage` of the browser, under the address from wh
 - Clearing the browser data deletes the database
 - Use **Database > Export JSON** regularly to save a backup, and **Restore backup** to load it again
 
-The DigiKey Client ID and Client Secret are entered in **Settings** and stored only in the same local storage. They are not part of the file and are never sent anywhere except to DigiKey.
+The DigiKey Client ID and Client Secret are entered in **Settings** and stored only in the same local storage. They are not part of the file and are never sent anywhere except to DigiKey. The Client Secret is also left out of exported JSON backups, so enter it again after moving to a new browser or computer. Restoring a backup keeps the credentials already stored in the browser.
 
 ## DigiKey API
 
