@@ -18,8 +18,8 @@
     --border:    #4a7898;
     --border2:   #587898;
     --text:      #d8e8f8;
-    --text2:     #8aaac8;
-    --text3:     #5a7a98;
+    --text2:     #b0cae4;
+    --text3:     #9ab6d2;
     --blue:      #1a5a9a;
     --blue-h:    #124a88;
     --blue-lt:   #2a6aaa;
@@ -231,7 +231,7 @@
     color-scheme: dark;
     --bg: #353535; --bg2: #262626; --bg3: #222222;
     --border: #404040; --border2: #505050;
-    --text: #e8e8e8; --text2: #b4b4b4; --text3: #8a8a8a;
+    --text: #e8e8e8; --text2: #bcbcbc; --text3: #a0a0a0;
     --blue: #3a3a3a; --blue-h: #484848; --blue-lt: #5a5a5a;
     --input-bg: #222222; --input-foc: #1c1c1c;
     --accent: #EAF149; --accent-h: #d8df3a; --on-accent: #1a1a1a; --nav-hover: #363636;
@@ -242,7 +242,7 @@
     color-scheme: light;
     --bg: #f3f3f0; --bg2: #ffffff; --bg3: #e9e9e5;
     --border: #d4d4cf; --border2: #b9b9b3;
-    --text: #1f1f1f; --text2: #4a4a4a; --text3: #767676;
+    --text: #1f1f1f; --text2: #444444; --text3: #5e5e5e;
     --blue: #4a5560; --blue-h: #3a444d; --blue-lt: #6a7580;
     --input-bg: #ffffff; --input-foc: #fbfbf2;
     --accent: #EAF149; --accent-h: #dbe23c; --on-accent: #1a1a1a; --nav-hover: #dcdcd6;
@@ -351,6 +351,24 @@
   #form-panel .l-fields.visible, #form-panel .q-fields.visible, #form-panel .d-fields.visible { display: contents; }
   #form-panel .cap-divider { display: none; }
   #form-panel .form-group { min-width: 0; }
+  /* v2.11.0: readable small text - at least 12 px, sentence case, no tracking */
+  header span, .stat-label, th, .panel h2, .form-group label, .action-row-label, .badge, .brand-ver,
+  .file-bar-label, #file-name, .lookup-status, .ds-link, .settings-note, .lbl-count, .order-count,
+  #db-status, .ss-title, .ss-text, #nb-log, .action-row .btn { text-transform: none; letter-spacing: 0; }
+  .stat-label, .tbl-wrap th, th, .panel h2, .form-group label, .action-row-label, .badge, .brand-ver,
+  .file-bar-label, #file-name, .lookup-status, .ds-link, .settings-note, .lbl-count, .order-count,
+  #db-status, .ss-title, .ss-text, #nb-log, header span { font-size: 12px; }
+  .panel h2, .action-row-label { font-size: 13px; font-weight: 700; color: var(--text2); }
+  .stat-label, th, .tbl-wrap th, .form-group label { font-weight: 600; }
+  .brand-sub { font-size: 12.5px; }
+  .stat-label, th, .panel h2, .form-group label, .action-row-label { display: block; }
+  th { display: table-cell; }
+  .stat-label::first-letter, th::first-letter, .panel h2::first-letter, .form-group label::first-letter, .action-row-label::first-letter { text-transform: uppercase; }
+  .sidebar .ss-title, .sidebar .ss-text, #nb-status, #dk-status { font-size: 12px; }
+  .sidebar .ss-text { line-height: 1.3; }
+  kbd { font-size: 12px; }
+  .action-row .btn { font-size: 12px; }
+  th.sortable.asc::after, th.sortable.desc::after { font-size: 10px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   }
@@ -387,7 +405,7 @@
   <div class="brand">
     <div class="brand-name">PIB</div>
     <div class="brand-sub">Parts Inventory Bench</div>
-    <div class="brand-ver">v2.10.0</div>
+    <div class="brand-ver">v2.11.0</div>
   </div>
   <nav id="nav" aria-label="main menu">
     <button class="nav-item sel" data-page="parts" tabindex="0" onclick="showPage('parts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Parts</button>
@@ -675,7 +693,7 @@
       </div>
 
       <div class="form-group full">
-        <label>digikey part number</label>
+        <label>DigiKey part number</label>
         <input type="text" id="f-dkpn" class="finput" placeholder="filled automatically by lookup">
       </div>
       <div class="form-group full">
@@ -811,11 +829,11 @@
     <h2>DigiKey API credentials</h2>
     <div class="settings-grid">
       <div class="form-group">
-        <label>digikey client ID</label>
+        <label>DigiKey client ID</label>
         <input type="text" id="s-client-id" class="finput" placeholder="your DigiKey client ID">
       </div>
       <div class="form-group">
-        <label>digikey client secret</label>
+        <label>DigiKey client secret</label>
         <input type="password" id="s-client-secret" class="finput" placeholder="your DigiKey client secret">
       </div>
       <div class="settings-note">
@@ -898,9 +916,9 @@ function updateDbStatus() {
   const el = document.getElementById('db-status');
   const now = new Date();
   const ts = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  el.innerHTML = '<span style="color:var(--text2);font-size:11px">&#128190; '
+  el.innerHTML = '<span style="color:var(--text2);font-size:12px">&#128190; '
     + db.length + ' parts</span>'
-    + '<span style="color:var(--text3);font-size:10px;margin-left:6px">saved ' + ts + '</span>';
+    + '<span style="color:var(--text3);font-size:12px;margin-left:6px">saved ' + ts + '</span>';
 }
 
 function init() {
