@@ -90,3 +90,5 @@ The Help page inside the program lists all keys and is kept up to date with the 
 PIB is free for personal and other non-commercial use. Commercial use, and any modification of the program, require the written consent of the author. The program may be redistributed only unchanged and together with the license. The full text is in the file [LICENSE](LICENSE). Because of these terms it is source-available but not open source in the usual sense.
 
 Questions about consent or a commercial license can be sent through the GitHub account Wackelzahn.
+
+See [CHANGELOG.txt](CHANGELOG.txt) for the version history.

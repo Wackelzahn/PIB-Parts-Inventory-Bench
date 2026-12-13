@@ -1,0 +1,67 @@
+PIB - Parts Inventory Bench: version history
+============================================
+
+Version scheme: first number = major release, second = new feature, third = fix.
+Dates are the day the version was published. Versions before 2.9.0 are
+summarised; they were developed before the repository existed.
+
+2.11.1  (2026-12-13)
+  - Added this version history (CHANGELOG.txt).
+  - Fixed: no functional changes to the program.
+
+2.11.0  (2026-12-13)
+  - All text is at least 12 px; the former 10 and 11 px labels are larger.
+  - Labels, column headers and tile captions use sentence case instead of
+    capitals with wide letter spacing.
+  - Secondary grey text is lighter in the charcoal and classic themes and
+    darker in the light theme (contrast of at least 4.7 to 1 in all three).
+  - "DigiKey" spelled consistently in the edit window and Settings.
+
+2.10.0  (2026-12-13)
+  - Nunito used throughout (buttons, search, filters, tiles); dotted zero everywhere.
+  - One yellow primary action per area (save part, save credentials); other
+    buttons neutral grey, red only for destructive actions.
+  - Normal quantities in neutral text colour; only low stock is coloured.
+  - Settings text corrected (credentials are stored in the browser); redundant
+    close button and repeated heading removed.
+  - The DigiKey client secret is no longer written to JSON exports and dated
+    backups; restoring a backup keeps the stored credentials.
+  - Animations and transitions are switched off when the system asks for
+    reduced motion.
+
+2.9.1   (2026-12-13)
+  - Non-commercial, no-modification license added (LICENSE).
+  - Low stock tile shows the yellow bar on the left when hovered or focused.
+
+2.9.0   (2026-12-12)
+  - Edit window with three-column layout: type, value, size in one row;
+    tolerance, dielectric, voltage rating in the next; quantity, low stock
+    alert and order quantity in one row below the notes.
+  - First publication on GitHub.
+
+2.8.x - 2.2.0  (summary)
+  - Edit window as centred modal with shadow, guarded close, switch-row dialog
+    for unsaved changes, own Tab order and yellow focus frames.
+  - Quantity field with minus and plus buttons; left and right arrows step
+    quantity, low stock alert and order quantity.
+  - Help page with all keyboard shortcuts.
+  - Keyboard operation: Parts page opens in the search field, Tab toggles
+    between search and list, plus key adds a part, arrow keys change the
+    order quantity, Space marks a label.
+  - Yellow mark checkbox, hover bar on rows and search, Nunito table font
+    with dotted zero, Michroma brand name, lighter main background.
+  - Order page: Check DigiKey data in a dialog with cancel and close.
+  - Parts table without Type column; light theme refinements.
+
+2.0.0   (major release)
+  - Barcode function: Code 128 barcodes on labels, scan parsing for own
+    numbers, TME and DigiKey codes.
+  - Own part numbering (R-0001 etc., never reused).
+  - Label printing on A4, OK1000P and Niimbot M2-H over Bluetooth.
+  - Page buttons for the parts table placed on the left.
+
+1.x     (summary)
+  - Single-file HTML inventory for SMD and electronic parts with DigiKey API
+    lookup, sidebar navigation, themes (charcoal, light, classic), archive
+    function, low stock filter, order quantities with DigiKey cart and CSV
+    export, autosave in the browser, JSON and CSV export.
